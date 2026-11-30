@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Student OS — ADHD, Teams & 45m Revision System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+            colors: {
+              surface: {
+                950: '#070a10',
+                900: '#0b0f17',
+                800: '#111827',
+                700: '#1e293b',
+                600: '#334155'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* Fallback CSS variables so the app remains sleek even if Tailwind CDN is slow/blocked */
+    :root {
+      --bg-main: #0b0f17;
+      --bg-card: #111827;
+      --bg-sub: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --border-col: rgba(148, 163, 184, 0.18);
+    }
+    html:not(.dark) {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-col: rgba(15, 23, 42, 0.12);
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+    }
+    .fallback-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-col);
+      border-radius: 1rem;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-surface-900 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 md:pb-10">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-surface-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold shadow-lg shadow-indigo-600/25">
+          OS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight">Master Student OS</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Zero-PC • PKCE Cloud
+            </span>
+          </div>
+          <p id="live-clock-bar" class="text-xs text-slate-500 dark:text-slate-400">
+            6:15 AM Wake • 8:45 PM Wind-Down • 9:00–9:20 PM Skincare • 9:30 PM Lights Out
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-low-energy" onclick="toggleLowEnergy()" class="px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-100 dark:bg-surface-800 border-slate-200 dark:border-slate-700 hover:border-amber-500/50" title="Minimum Viable Day (10-min tasks, zero guilt)">
+          <span id="low-energy-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span class="hidden sm:inline">Low-Energy Mode</span>
+          <span class="sm:hidden">Low Energy</span>
+        </button>
+
+        <button onclick="exportAllICS()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5 shadow-sm" title="Download full week & assignments as .ics for Outlook Calendar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="hidden md:inline">Sync Outlook (.ics)</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-surface-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-500" title="Toggle Dark/Light Theme">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden md:block border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-surface-900/70">
+      <div class="max-w-6xl mx-auto px-4 flex gap-2 py-2">
+        <button onclick="switchTab('assignments')" data-tab="assignments" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">1. System 1: Assignments</button>
+        <button onclick="switchTab('revision')" data-tab="revision" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">2. System 2: 45m Revision</button>
+        <button onclick="switchTab('timetable')" data-tab="timetable" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">3. Master Timetable & ADHD</button>
+        <button onclick="switchTab('checklists')" data-tab="checklists" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">4. Checklists & Reset</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- Quick Next Action & Sleep Anchor Banner -->
+    <div class="fallback-card rounded-2xl bg-gradient-to-r from-indigo-600/15 via-slate-900/5 to-emerald-600/15 dark:from-indigo-500/15 dark:via-surface-800 dark:to-emerald-500/15 border border-indigo-500/25 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600/20 text-indigo-500 dark:text-indigo-300 flex items-center justify-center font-bold shrink-0">⚡</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Next Action Right Now</span>
+            <span id="banner-day-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Today</span>
+          </div>
+          <p id="banner-next-action" class="text-sm font-bold mt-0.5">Loading your current schedule block...</p>
+          <p id="banner-sub-info" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sleep anchor: 8:45 PM wind-down → 9:00–9:20 PM skincare → 9:30 PM lights out.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('revision')" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">⏱️ 45m Timer</button>
+        <button onclick="switchTab('timetable')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-surface-700 hover:bg-slate-300 dark:hover:bg-surface-600 transition">Full Day →</button>
+      </div>
+    </div>
+
+    <!-- Low-Energy Mode Active Banner -->
+    <div id="low-energy-banner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span class="text-xl">🔋</span>
+        <div>
+          <h2 class="font-bold text-sm text-amber-700 dark:text-amber-300">Minimum Viable Day Active — Zero Guilt Mode</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+            Shrink today to essentials: <strong>10 mins of questions</strong> (or 1 tiny starter step), 20–30m light training only if recovered, bag essentials, dinner, <strong>9:00 PM skincare</strong>, and <strong>9:30 PM sleep</strong>.
+          </p>
+        </div>
+      </div>
+      <button onclick="toggleLowEnergy()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-200 text-xs font-semibold shrink-0">
+        Exit Low-Energy Mode
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: SYSTEM 1 — ASSIGNMENTS & OUTLOOK PKCE AUTO-DETECT              -->
+    <!-- ===================================================================== -->
+    <section id="tab-assignments" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column (5 cols): Outlook Auto-Detect + Manual/PDF Intake -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Connect Outlook & Auto-Detect Teams Emails Panel -->
+          <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-indigo-500/30 p-5 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Outlook Auto-Detect (PKCE)</span>
+                  <span id="outlook-sync-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-surface-700 text-slate-600 dark:text-slate-300">Disconnected</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Zero-dependency OAuth 2.0 PKCE sign-in. Works even if school Wi-Fi or adblockers block MSAL CDNs.
+                </p>
+              </div>
+            </div>
+
+            <!-- Entra Client ID & Redirect URI -->
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Entra Application (Client) ID</label>
+                <input id="outlook-client-id" type="text" value="850c551e-1821-4d9b-8981-f14d070ca202" onchange="updateOutlookClientId(this.value)" class="w-full rounded-xl px-3 py-2 text-xs font-mono bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="flex-1 min-w-0">
+                  <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">SPA Redirect URI (Add in Entra)</label>
+                  <input id="outlook-redirect-uri" type="text" readonly class="w-full rounded-xl px-3 py-1.5 text-[11px] font-mono bg-slate-100 dark:bg-surface-950 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400" />
+                </div>
+                <button onclick="copyRedirectUri()" class="mt-5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-surface-700 hover:bg-indigo-600 hover:text-white transition shrink-0">
+                  📋 Copy URI
+                </button>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Email Filter Keywords (comma-separated)</label>
+                <input id="outlook-filter-keyword" type="text" value="Teams, Assignment, Homework, Coursework, Test" onchange="updateOutlookFilter(this.value)" class="w-full rounded-xl px-3 py-1.5 text-xs bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-connect-outlook" onclick="connectOutlookPopup()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition">
+                  📧 Connect Outlook & Auto-Detect
+                </button>
+                <button id="btn-disconnect-outlook" onclick="disconnectOutlook()" class="hidden py-2.5 px-3 rounded-xl text-xs font-bold bg-rose-600/15 text-rose-600 dark:text-rose-300 hover:bg-rose-600/25 transition">
+                  Disconnect
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <button onclick="connectOutlookRedirect()" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
+                  ↗ Use Redirect Sign-In (if popups blocked)
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="checkOutlookInbox(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surface-700 font-semibold hover:bg-indigo-600 hover:text-white transition">
+                    ↻ Check Inbox Now
+                  </button>
+                  <button onclick="simulateIncomingAutomationEmail()" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-600/25 transition">
+                    ⚡ Test Flow
+                  </button>
+                </div>
+              </div>
+
+              <div id="outlook-status-line" class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-700/60">
+                Engine: Built-in Zero-Dependency PKCE Ready • Auto-poll: Off
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Intake + Multi-PDF Dropzone -->
+          <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Manual / Copilot Intake</span>
+                <h2 class="text-base font-extrabold">Add Teams Assignment & PDFs</h2>
+              </div>
+              <button onclick="smartParseManualInput()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition">
+                🪄 Smart Parse
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Subject</label>
+                <select id="assign-subject" class="w-full rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Economics">Economics</option>
+                  <option value="Psychology">Psychology</option>
+                  <option value="Financial Services">Financial Services</option>
+                  <option value="Religious Education">Religious Education</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Due Date</label>
+                <input id="assign-due" type="date" class="w-full rounded-xl px-3 py-2 text-xs bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Teams Heading / Assignment Title</label>
+              <input id="assign-title" type="text" placeholder="e.g., Working Memory Model 16-Mark Essay" class="w-full rounded-xl px-3 py-2 text-xs bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Body / Teacher Instructions</label>
+              <textarea id="assign-raw" rows="4" placeholder="Paste instructions from Teams or your automation email..." class="w-full rounded-xl px-3 py-2 text-xs bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700"></textarea>
+            </div>
+
+            <!-- Multi-PDF Drag & Drop / Upload -->
+            <div id="pdf-dropzone" ondragover="handlePdfDragOver(event)" ondragleave="handlePdfDragLeave(event)" ondrop="handlePdfDrop(event)" class="rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-3 text-center transition cursor-pointer hover:border-indigo-500">
+              <label class="cursor-pointer block">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">📎 Drag & drop PDFs here or <span class="text-indigo-500 underline">browse files</span></span>
+                <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" multiple onchange="handlePdfFileSelect(event)" class="hidden" />
+              </label>
+              <div id="pending-pdfs-list" class="mt-2 flex flex-wrap gap-1.5 justify-center"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyCopilotPrompt()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-surface-700 hover:bg-slate-200 dark:hover:bg-surface-600 font-bold text-xs transition">
+                📋 Copy Copilot Prompt
+              </button>
+              <button onclick="addManualAssignment()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
+                ✨ Add & Auto-Schedule
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Scheduled Assignments Queue -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-base">Tracked & Auto-Scheduled Assignments</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Slotted into free periods or study blocks before deadlines & synced to System 2.</p>
+            </div>
+            <span id="assign-badge-total" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">0 Active</span>
+          </div>
+
+          <div id="assignments-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: SYSTEM 2 — 45-MINUTE FREE-PERIOD REVISION PRIORITISER          -->
+    <!-- ===================================================================== -->
+    <section id="tab-revision" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left (5 cols): #1 Recommended 45m Session & Built-In Timer -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">#1 Recommended 45m Pick</span>
+              <span id="rev-priority-reason" class="text-xs font-semibold text-emerald-100">Balanced Rotation</span>
+            </div>
+            <h2 id="rev-hero-subject" class="text-2xl font-extrabold mt-1">Mathematics — 45m</h2>
+            <p id="rev-hero-topic" class="text-sm text-emerald-50 mt-1">Add topics or a test date on the right to auto-prioritise your 45-minute free periods.</p>
+
+            <div class="mt-4 bg-black/20 rounded-xl p-3.5 text-xs space-y-1.5">
+              <div class="font-bold text-emerald-100 uppercase tracking-wider">45-Min Free-Period Split (5m Transition Buffer):</div>
+              <div>• <strong>00–05m:</strong> Setup & closed-book brain dump / recall</div>
+              <div>• <strong>05–25m:</strong> Active recall, diagrams, or worked examples</div>
+              <div>• <strong>25–40m:</strong> Timed exam-style questions</div>
+              <div>• <strong>40–45m:</strong> Mark mistakes & write next session's starter</div>
+            </div>
+          </div>
+
+          <!-- 45-Minute Countdown Timer -->
+          <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm text-center space-y-4">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="setTimerMode(45)" id="timer-mode-45" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">45m Free Period</button>
+              <button onclick="setTimerMode(25)" id="timer-mode-25" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-surface-700">25m Home Block</button>
+              <button onclick="setTimerMode(10)" id="timer-mode-10" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-surface-700">10m Low-Energy</button>
+            </div>
+            <div>
+              <div id="timer-display" class="text-5xl font-extrabold tracking-tight tabular-nums">45:00</div>
+              <p id="timer-phase-label" class="text-xs text-slate-500 dark:text-slate-400 mt-1">50m school period = 45m focused study + 5m buffer</p>
+            </div>
+            <div class="flex items-center justify-center gap-3">
+              <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">Start Focus</button>
+              <button onclick="resetTimer()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-surface-700 font-semibold text-sm transition">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (7 cols): Subject Topics, Confidence & Free-Period Queue -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-4">
+            <div>
+              <h3 class="font-bold text-base">Subject Topics, Confidence & Upcoming Tests</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Starting fresh: add topics for Maths, Economics, or Psychology. Adding a test date automatically switches priority.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <select id="topic-subject" class="sm:col-span-3 rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="Mathematics">Mathematics</option>
+                <option value="Economics">Economics</option>
+                <option value="Psychology">Psychology</option>
+                <option value="Financial Services">Financial Services</option>
+                <option value="Religious Education">Religious Education</option>
+              </select>
+              <input id="topic-name" type="text" placeholder="Topic (e.g., Differentiation / AD-AS / Memory)" class="sm:col-span-4 rounded-xl px-3 py-2 text-xs bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              <select id="topic-status" class="sm:col-span-3 rounded-xl px-3 py-2 text-xs bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="normal">Medium Confidence</option>
+                <option value="weak">Low Confidence (Boost)</option>
+                <option value="test">Upcoming Test (Top)</option>
+              </select>
+              <button onclick="addTopic()" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">+ Add</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="font-semibold text-slate-600 dark:text-slate-300">Optional Test Date:</label>
+              <input id="topic-test-date" type="date" class="rounded-xl px-2.5 py-1 bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              <span class="text-slate-400">Auto-bumps this subject to the front of your 45m free periods.</span>
+            </div>
+
+            <div id="topics-list" class="space-y-2 pt-1"></div>
+          </div>
+
+          <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+            <h3 class="font-bold text-base mb-1">Weekly 45-Minute Free-Period Slots (Auto-Assigned)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">All 10 weekly <strong>6th Form Study</strong> periods mapped to 45m focus + 5m transition.</p>
+            <div id="free-periods-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: MASTER TIMETABLE & ADHD CONTROLS                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-timetable" class="tab-panel hidden space-y-6">
+      <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold">Master Weekly Timetable (Mon–Sun)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Exact 08:25–16:45 school periods + Mon home tutoring (5:30–7:00 PM), Thu rugby (6:30–8:00 PM), Sun match (~12:00 PM return), and 9:30 PM lights out.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-surface-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-semibold">Wed Rugby:</span>
+              <select id="wed-rugby-select" onchange="updateWedRugby(this.value)" class="text-xs font-bold bg-transparent text-indigo-600 dark:text-indigo-400 focus:outline-none">
+                <option value="light">No / Light (Gym B + Econ)</option>
+                <option value="moderate">Moderate (Skip Gym + Econ)</option>
+                <option value="heavy">Heavy (Rugby replaces Gym, Econ → Sat)</option>
+              </select>
+            </div>
+
+            <button id="btn-fri-sat-swap" onclick="toggleFriSatSwap()" class="px-3 py-2 rounded-xl text-xs font-bold border transition bg-slate-100 dark:bg-surface-900 border-slate-200 dark:border-slate-700 hover:border-indigo-500">
+              ⇄ Friday Social Swap: Off
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="master-week-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: CHECKLISTS, RECOVERY & SUNDAY RESET                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-checklists" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Morning Checklist -->
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">🌅 Morning Routine (6:15–7:15)</h3>
+            <button onclick="resetChecklist('morningChecklist')" class="text-xs text-slate-400 hover:text-indigo-500">Reset</button>
+          </div>
+          <div id="morning-checklist" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Evening Checklist -->
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">🌙 Evening Anchor (8:45–9:30)</h3>
+            <button onclick="resetChecklist('eveningChecklist')" class="text-xs text-slate-400 hover:text-indigo-500">Reset</button>
+          </div>
+          <div id="evening-checklist" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- 20-Min Sunday Reset -->
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">🔄 20-Min Sunday Reset</h3>
+            <button onclick="resetChecklist('sundayChecklist')" class="text-xs text-slate-400 hover:text-indigo-500">Reset</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">After ~12:00 PM rugby return, shower & meal.</p>
+          <div id="sunday-checklist" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Weekly Study & Gym Counters -->
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">Weekly Session Counters</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tick off completed study & gym sessions</p>
+            </div>
+            <button onclick="resetWeeklyTracker()" class="text-xs text-slate-400 hover:text-indigo-500">New Week</button>
+          </div>
+          <div id="weekly-tracker-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Missed-Session Recovery Rules -->
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Missed-Session Recovery Rules</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Never double up or guilt-spiral. Resume at the next scheduled block.</p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between"><span>Missed Maths / Econ / Psych</span><strong class="text-indigo-500">→ Saturday</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between"><span>Missed Tuesday Gym</span><strong class="text-emerald-500">→ Friday if free</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between"><span>Missed Friday Gym</span><strong class="text-emerald-500">→ Saturday</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between"><span>Heavy Wed Rugby</span><strong class="text-amber-500">→ Skip Gym, Econ to Sat</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between"><span>Entire Tough Day</span><strong class="text-amber-500">→ Resume next block</strong></div>
+          </div>
+        </div>
+
+        <!-- Cloud Backup & Outlook Export -->
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Phone ↔ Laptop Sync & Export</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Export your full week to Outlook Calendar or transfer your saved app data between devices.</p>
+          <div class="space-y-2 pt-1">
+            <button onclick="exportAllICS()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">📅 Export Full Week (.ics for Outlook)</button>
+            <button onclick="exportBackupJSON()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-surface-700 font-semibold text-xs transition">💾 Export App Backup (.json)</button>
+            <label class="block w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-center font-semibold text-xs cursor-pointer hover:border-indigo-500 transition">
+              📂 Import App Backup (.json)
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-surface-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
+    <div class="grid grid-cols-4 gap-1">
+      <button onclick="switchTab('assignments')" data-tab="assignments" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>📋</span><span>System 1</span>
+      </button>
+      <button onclick="switchTab('revision')" data-tab="revision" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>⏱️</span><span>45m Rev</span>
+      </button>
+      <button onclick="switchTab('timetable')" data-tab="timetable" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>🗓️</span><span>Master</span>
+      </button>
+      <button onclick="switchTab('checklists')" data-tab="checklists" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>✅</span><span>Reset</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT SCHOOL TIMETABLE & FREE-PERIOD SLOTS
+    // =========================================================================
+    const SCHOOL_TIMETABLE = {
+      Monday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Economics (12D/Ec1a)', type: 'school', subject: 'Economics' },
+        { time: '09:25–10:15', title: 'S2: 6th Form Study (ST2/Mon:2)', type: 'free', slotId: 'Mon-S2' },
+        { time: '10:15–11:05', title: 'S3: 6th Form Study (ST2/Mon:3)', type: 'free', slotId: 'Mon-S3' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology (12A/Py1b)', type: 'school', subject: 'Psychology' },
+        { time: '12:15–13:05', title: 'S5: Financial Services (12E/Fs1)', type: 'school', subject: 'Financial Services' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '14:55–15:45', title: 'S7: Maths (12C/Ma1b)', type: 'school', subject: 'Mathematics' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Tuesday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '09:25–10:15', title: 'S2: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '10:15–11:05', title: 'S3: Tutor (VS2/Tt)', type: 'school' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: 6th Form Study (ST/Tue:4)', type: 'free', slotId: 'Tue-S4' },
+        { time: '12:15–13:05', title: 'S5: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: 6th Form Study (ST2/Tue:6)', type: 'free', slotId: 'Tue-S6' },
+        { time: '14:55–15:45', title: 'S7: Economics (12D/Ec1b)', type: 'school', subject: 'Economics' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Wednesday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Economics (12D/Ec1b)', type: 'school', subject: 'Economics' },
+        { time: '09:25–10:15', title: 'S2: Economics (12D/Ec1a)', type: 'school', subject: 'Economics' },
+        { time: '10:15–11:05', title: 'S3: 6th Form Study (ST2/Wed:3)', type: 'free', slotId: 'Wed-S3' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '12:15–13:05', title: 'S5: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Games (Va/Ga1)', type: 'sport' },
+        { time: '14:55–15:45', title: 'S7: Games (Va/Ga1)', type: 'sport' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Thursday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: 6th Form Study (ST/Thu:1)', type: 'free', slotId: 'Thu-S1' },
+        { time: '09:25–10:15', title: 'S2: Religious Education (12a/Re4)', type: 'school', subject: 'Religious Education' },
+        { time: '10:15–11:05', title: 'S3: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Financial Services (12E/Fs1)', type: 'school', subject: 'Financial Services' },
+        { time: '12:15–13:05', title: 'S5: Economics (12D/Ec1a)', type: 'school', subject: 'Economics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Maths (12C/Ma1b)', type: 'school', subject: 'Mathematics' },
+        { time: '14:55–15:45', title: 'S7: 6th Form Study (ST3/Thu:7)', type: 'free', slotId: 'Thu-S7' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Friday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '09:25–10:15', title: 'S2: 6th Form Study (ST2/Fri:2)', type: 'free', slotId: 'Fri-S2' },
+        { time: '10:15–11:05', title: 'S3: Tutor (VS2/Tt)', type: 'school' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology (12A/Py1b)', type: 'school', subject: 'Psychology' },
+        { time: '12:15–13:05', title: 'S5: Economics (12D/Ec1b)', type: 'school', subject: 'Economics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: 6th Form Study (ST/Fri:6)', type: 'free', slotId: 'Fri-S6' },
+        { time: '14:55–15:45', title: 'S7: 6th Form Study (ST2/Fri:7)', type: 'free', slotId: 'Fri-S7' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ]
+    };
+
+    const ALL_FREE_SLOTS = [
+      { id: 'Mon-S2', day: 'Monday', period: 'S2', time: '09:25–10:15' },
+      { id: 'Mon-S3', day: 'Monday', period: 'S3', time: '10:15–11:05' },
+      { id: 'Tue-S4', day: 'Tuesday', period: 'S4', time: '11:25–12:15' },
+      { id: 'Tue-S6', day: 'Tuesday', period: 'S6', time: '14:05–14:55' },
+      { id: 'Wed-S3', day: 'Wednesday', period: 'S3', time: '10:15–11:05' },
+      { id: 'Thu-S1', day: 'Thursday', period: 'S1', time: '08:35–09:25' },
+      { id: 'Thu-S7', day: 'Thursday', period: 'S7', time: '14:55–15:45' },
+      { id: 'Fri-S2', day: 'Friday', period: 'S2', time: '09:25–10:15' },
+      { id: 'Fri-S6', day: 'Friday', period: 'S6', time: '14:05–14:55' },
+      { id: 'Fri-S7', day: 'Friday', period: 'S7', time: '14:55–15:45' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'master_student_os_v2';
+    const DEFAULT_ENTRA_CLIENT_ID = '850c551e-1821-4d9b-8981-f14d070ca202';
+    const AUTH_CHANNEL_NAME = 'student_os_ms_auth';
+    const AUTH_POPUP_RESULT_KEY = 'student_os_pkce_popup_result';
+    const AUTH_PKCE_PENDING_KEY = 'student_os_pkce_pending';
+
+    const DEFAULT_STATE = {
+      activeTab: 'assignments',
+      lowEnergyMode: false,
+      wedRugbyIntensity: 'light',
+      friSatSwapped: false,
+      assignments: [],
+      topics: [],
+      morningChecklist: [
+        { id: 'm1', text: '6:15 AM Out of bed immediately (no scrolling)', done: false },
+        { id: 'm2', text: 'Wash face & brush teeth', done: false },
+        { id: 'm3', text: 'Get dressed (clothes prepped night before)', done: false },
+        { id: 'm4', text: 'Simple filling breakfast', done: false },
+        { id: 'm5', text: '7:15 AM Grab bag, water & leave', done: false }
+      ],
+      eveningChecklist: [
+        { id: 'e1', text: '8:45 PM Stop all productive work', done: false },
+        { id: 'e2', text: 'Pack tomorrow’s school bag & lay out clothes', done: false },
+        { id: 'e3', text: '9:00–9:20 PM Skincare routine', done: false },
+        { id: 'e4', text: 'Charge phone away from bed', done: false },
+        { id: 'e5', text: '9:30 PM Lights out (protect 8h 45m sleep)', done: false }
+      ],
+      sundayChecklist: [
+        { id: 's1', text: 'Check Teams assignments & upcoming test dates', done: false },
+        { id: 's2', text: 'Update System 2 topics & test overrides', done: false },
+        { id: 's3', text: 'Pack Monday school bag & lay out clothes', done: false },
+        { id: 's4', text: 'Wash & organise gym + rugby kit', done: false },
+        { id: 's5', text: 'Tidy desk & pick Monday’s first 5-min task', done: false }
+      ],
+      weeklyTracker: [
+        { id: 'w1', label: 'Mathematics Sessions', target: 3, count: 0 },
+        { id: 'w2', label: 'Economics Sessions', target: 3, count: 0 },
+        { id: 'w3', label: 'Psychology Sessions', target: 3, count: 0 },
+        { id: 'w4', label: 'Gym Sessions (Split TBD)', target: 3, count: 0 },
+        { id: 'w5', label: 'Thu Rugby & Sun Match', target: 2, count: 0 }
+      ],
+      outlookAuth: {
+        clientId: DEFAULT_ENTRA_CLIENT_ID,
+        keywords: 'Teams, Assignment, Homework, Coursework, Test',
+        accessToken: '',
+        refreshToken: '',
+        expiresAt: 0,
+        userName: '',
+        userEmail: '',
+        seenMessageIds: [],
+        lastChecked: null
+      }
+    };
+
+    let state = loadState();
+    let pendingManualPdfs = [];
+    let outlookPollTimer = null;
+    let pdfJsReady = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const mergedAuth = { ...structuredClone(DEFAULT_STATE.outlookAuth), ...(parsed.outlookAuth || {}) };
+        if (!mergedAuth.clientId) mergedAuth.clientId = DEFAULT_ENTRA_CLIENT_ID;
+        return { ...structuredClone(DEFAULT_STATE), ...parsed, outlookAuth: mergedAuth };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save warning:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. OPTIONAL BACKUP CDN LOADERS (MSAL + PDF.JS — NEVER BLOCKS APP)
+    // =========================================================================
+    function loadScriptWithFallback(urls) {
+      return new Promise((resolve) => {
+        let idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) return resolve(false);
+          const s = document.createElement('script');
+          s.src = urls[idx++];
+          s.async = true;
+          s.onload = () => resolve(true);
+          s.onerror = () => { s.remove(); tryNext(); };
+          document.head.appendChild(s);
+        }
+        tryNext();
+      });
+    }
+
+    // Load PDF.js in background with fallback CDNs; gracefully skips if blocked
+    async function ensurePdfJsLoaded() {
+      if (window.pdfjsLib) {
+        pdfJsReady = true;
+        return true;
+      }
+      const ok = await loadScriptWithFallback([
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+        'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+      ]);
+      if (ok && window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        pdfJsReady = true;
+        return true;
+      }
+      return false;
+    }
+
+    // Optional background MSAL loader (never required because built-in PKCE handles auth directly)
+    loadScriptWithFallback([
+      'https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js',
+      'https://unpkg.com/@azure/msal-browser@2.38.3/lib/msal-browser.min.js'
+    ]);
+
+    // =========================================================================
+    // 4. ZERO-DEPENDENCY BUILT-IN OAUTH 2.0 PKCE ENGINE (POPUP + REDIRECT)
+    // =========================================================================
+    const MS_AUTH_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize';
+    const MS_TOKEN_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
+    const MS_SCOPES = 'openid profile offline_access User.Read Mail.Read';
+
+    function getRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function base64UrlEncode(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function generateRandomString(byteLength = 32) {
+      const arr = new Uint8Array(byteLength);
+      crypto.getRandomValues(arr);
+      return base64UrlEncode(arr);
+    }
+
+    async function generatePkcePair() {
+      const verifier = generateRandomString(48);
+      const data = new TextEncoder().encode(verifier);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      const challenge = base64UrlEncode(new Uint8Array(digest));
+      return { verifier, challenge };
+    }
+
+    async function buildAuthorizeUrl(clientId, mode) {
+      const { verifier, challenge } = await generatePkcePair();
+      const authState = generateRandomString(16);
+      localStorage.setItem(AUTH_PKCE_PENDING_KEY, JSON.stringify({
+        verifier,
+        state: authState,
+        clientId,
+        mode,
+        ts: Date.now()
+      }));
+
+      const params = new URLSearchParams({
+        client_id: clientId,
+        response_type: 'code',
+        redirect_uri: getRedirectUri(),
+        response_mode: 'query',
+        scope: MS_SCOPES,
+        state: authState,
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+        prompt: 'select_account'
+      });
+      return { url: `${MS_AUTH_URL}?${params.toString()}`, authState, verifier };
+    }
+
+    async function exchangeCodeForTokens(code, verifier, clientId) {
+      const body = new URLSearchParams({
+        client_id: clientId,
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: getRedirectUri(),
+        code_verifier: verifier,
+        scope: MS_SCOPES
+      });
+
+      const res = await fetch(MS_TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.access_token) {
+        throw new Error(data.error_description || data.error || 'Token exchange failed');
+      }
+
+      state.outlookAuth.accessToken = data.access_token;
+      if (data.refresh_token) state.outlookAuth.refreshToken = data.refresh_token;
+      state.outlookAuth.expiresAt = Date.now() + ((data.expires_in || 3600) * 1000) - 120000;
+      saveState();
+
+      await fetchSignedInProfile();
+      startOutlookPolling();
+      renderOutlookAuthUI();
+      showToast('Outlook Connected!', `Signed in as ${state.outlookAuth.userName || state.outlookAuth.userEmail || 'Microsoft User'}. Scanning inbox...`, 'success');
+      await checkOutlookInbox(false);
+    }
+
+    async function refreshAccessTokenIfNeeded() {
+      if (!state.outlookAuth.accessToken) return null;
+      if (Date.now() < (state.outlookAuth.expiresAt || 0)) {
+        return state.outlookAuth.accessToken;
+      }
+      if (!state.outlookAuth.refreshToken) return null;
+
+      try {
+        const body = new URLSearchParams({
+          client_id: state.outlookAuth.clientId || DEFAULT_ENTRA_CLIENT_ID,
+          grant_type: 'refresh_token',
+          refresh_token: state.outlookAuth.refreshToken,
+          scope: MS_SCOPES
+        });
+        const res = await fetch(MS_TOKEN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        });
+        const data = await res.json();
+        if (res.ok && data.access_token) {
+          state.outlookAuth.accessToken = data.access_token;
+          if (data.refresh_token) state.outlookAuth.refreshToken = data.refresh_token;
+          state.outlookAuth.expiresAt = Date.now() + ((data.expires_in || 3600) * 1000) - 120000;
+          saveState();
+          return data.access_token;
+        }
+      } catch (e) {
+        console.warn('Silent refresh failed:', e);
+      }
+      return null;
+    }
+
+    async function fetchSignedInProfile() {
+      try {
+        const res = await fetch('https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName', {
+          headers: { Authorization: `Bearer ${state.outlookAuth.accessToken}` }
+        });
+        if (res.ok) {
+          const me = await res.json();
+          state.outlookAuth.userName = me.displayName || '';
+          state.outlookAuth.userEmail = me.mail || me.userPrincipalName || '';
+          saveState();
+        }
+      } catch (e) {
+        console.warn('Profile fetch skipped:', e);
+      }
+    }
+
+    // Handle OAuth callback on page load (BOTH popup relay and full-page redirect)
+    async function handleOAuthCallbackOnLoad() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const authState = params.get('state');
+      const error = params.get('error');
+      const errorDesc = params.get('error_description');
+
+      if (!code && !error) return false;
+
+      const pendingRaw = localStorage.getItem(AUTH_PKCE_PENDING_KEY);
+      const pending = pendingRaw ? JSON.parse(pendingRaw) : null;
+      const payload = { code, state: authState, error, error_description: errorDesc, ts: Date.now() };
+
+      // Detect if this window is a popup callback
+      const isPopup = Boolean(window.opener) || (pending && pending.mode === 'popup');
+      if (isPopup) {
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            const bc = new BroadcastChannel(AUTH_CHANNEL_NAME);
+            bc.postMessage(payload);
+            bc.close();
+          }
+        } catch (e) {}
+        try { localStorage.setItem(AUTH_POPUP_RESULT_KEY, JSON.stringify(payload)); } catch (e) {}
+        try { if (window.opener) window.opener.postMessage({ type: 'STUDENT_OS_MS_AUTH', payload }, window.location.origin); } catch (e) {}
+        window.close();
+        return true;
+      }
+
+      // Full-page redirect callback mode
+      history.replaceState({}, document.title, getRedirectUri());
+      if (error) {
+        showToast('Sign-In Error', errorDesc || error, 'warning');
+        return true;
+      }
+
+      if (!pending || !pending.verifier || (pending.state && authState && pending.state !== authState)) {
+        showToast('Sign-In Expired', 'PKCE state mismatch. Please click Connect Outlook again.', 'warning');
+        return true;
+      }
+
+      try {
+        await exchangeCodeForTokens(code, pending.verifier, pending.clientId || state.outlookAuth.clientId);
+      } catch (err) {
+        showToast('Token Exchange Failed', err.message, 'warning');
+      } finally {
+        localStorage.removeItem(AUTH_PKCE_PENDING_KEY);
+      }
+      return true;
+    }
+
+    async function connectOutlookPopup() {
+      if (window.location.protocol === 'file:' || window.location.protocol === 'blob:') {
+        showToast('Hosted HTTPS URL Required', 'Open this app from https:// (e.g. GitHub Pages) or http://localhost so Entra can redirect back.', 'warning');
+        return;
+      }
+
+      const clientId = (document.getElementById('outlook-client-id')?.value || state.outlookAuth.clientId || DEFAULT_ENTRA_CLIENT_ID).trim();
+      state.outlookAuth.clientId = clientId;
+      saveState();
+
+      const { url, authState, verifier } = await buildAuthorizeUrl(clientId, 'popup');
+      const w = 520, h = 640;
+      const left = window.screenX + Math.max(0, (window.outerWidth - w) / 2);
+      const top = window.screenY + Math.max(0, (window.outerHeight - h) / 2);
+      const popup = window.open(url, 'ms_pkce_login', `width=${w},height=${h},left=${left},top=${top},scrollbars=yes`);
+
+      if (!popup || popup.closed) {
+        showToast('Popup Blocked', 'Browser blocked the popup. Switching to Redirect Sign-In...', 'warning');
+        await connectOutlookRedirect();
+        return;
+      }
+
+      let settled = false;
+      let bc = null;
+
+      function cleanup() {
+        settled = true;
+        if (bc) { try { bc.close(); } catch (e) {} }
+        window.removeEventListener('storage', onStorage);
+        window.removeEventListener('message', onMessage);
+      }
+
+      async function handlePayload(payload) {
+        if (settled || !payload) return;
+        if (payload.state && payload.state !== authState) return;
+        cleanup();
+        localStorage.removeItem(AUTH_POPUP_RESULT_KEY);
+        localStorage.removeItem(AUTH_PKCE_PENDING_KEY);
+
+        if (payload.error) {
+          showToast('Microsoft Sign-In Cancelled', payload.error_description || payload.error, 'warning');
+          return;
+        }
+        if (payload.code) {
+          try {
+            await exchangeCodeForTokens(payload.code, verifier, clientId);
+          } catch (err) {
+            showToast('Sign-In Error', err.message, 'warning');
+          }
+        }
+      }
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel(AUTH_CHANNEL_NAME);
+        bc.onmessage = (ev) => handlePayload(ev.data);
+      }
+      function onStorage(ev) {
+        if (ev.key === AUTH_POPUP_RESULT_KEY && ev.newValue) {
+          try { handlePayload(JSON.parse(ev.newValue)); } catch (e) {}
+        }
+      }
+      function onMessage(ev) {
+        if (ev.origin === window.location.origin && ev.data?.type === 'STUDENT_OS_MS_AUTH') {
+          handlePayload(ev.data.payload);
+        }
+      }
+
+      window.addEventListener('storage', onStorage);
+      window.addEventListener('message', onMessage);
+    }
+
+    async function connectOutlookRedirect() {
+      if (window.location.protocol === 'file:' || window.location.protocol === 'blob:') {
+        showToast('Hosted HTTPS URL Required', 'Host index.html on https:// or http://localhost for Entra Redirect Sign-In.', 'warning');
+        return;
+      }
+      const clientId = (document.getElementById('outlook-client-id')?.value || state.outlookAuth.clientId || DEFAULT_ENTRA_CLIENT_ID).trim();
+      state.outlookAuth.clientId = clientId;
+      saveState();
+      const { url } = await buildAuthorizeUrl(clientId, 'redirect');
+      window.location.assign(url);
+    }
+
+    function disconnectOutlook() {
+      if (outlookPollTimer) { clearInterval(outlookPollTimer); outlookPollTimer = null; }
+      state.outlookAuth.accessToken = '';
+      state.outlookAuth.refreshToken = '';
+      state.outlookAuth.expiresAt = 0;
+      state.outlookAuth.userName = '';
+      state.outlookAuth.userEmail = '';
+      saveState();
+      renderOutlookAuthUI();
+      showToast('Outlook Disconnected', 'Auto-polling stopped and tokens cleared from this browser.');
+    }
+
+    function startOutlookPolling() {
+      if (outlookPollTimer) clearInterval(outlookPollTimer);
+      outlookPollTimer = setInterval(() => checkOutlookInbox(true), 60000);
+    }
+
+    // =========================================================================
+    // 5. MICROSOFT GRAPH INBOX & PDF ATTACHMENT AUTO-DETECTION
+    // =========================================================================
+    async function extractTextFromPdfBytes(uint8Array) {
+      try {
+        const ok = await ensurePdfJsLoaded();
+        if (!ok || !window.pdfjsLib) return '';
+        const pdf = await window.pdfjsLib.getDocument({ data: uint8Array }).promise;
+        let fullText = '';
+        const maxPages = Math.min(pdf.numPages, 6);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          fullText += content.items.map(it => it.str).join(' ') + '\n';
+        }
+        return fullText.trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function checkOutlookInbox(isBackground = false) {
+      const token = await refreshAccessTokenIfNeeded();
+      if (!token) {
+        if (!isBackground) showToast('Not Connected', 'Click "Connect Outlook & Auto-Detect" first to sign in.', 'warning');
+        return;
+      }
+
+      state.outlookAuth.lastChecked = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      let addedCount = 0;
+
+      try {
+        const url = 'https://graph.microsoft.com/v1.0/me/messages?$top=15&$orderby=receivedDateTime desc&$select=id,subject,bodyPreview,body,from,receivedDateTime,hasAttachments';
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) throw new Error(`Graph HTTP ${res.status}`);
+        const data = await res.json();
+        const messages = Array.isArray(data.value) ? data.value : [];
+
+        const keywords = (state.outlookAuth.keywords || 'Teams, Assignment')
+          .split(',')
+          .map(k => k.trim().toLowerCase())
+          .filter(Boolean);
+
+        for (const msg of messages) {
+          if (state.outlookAuth.seenMessageIds.includes(msg.id)) continue;
+
+          const plainBody = (msg.body?.content || msg.bodyPreview || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const fromAddr = msg.from?.emailAddress?.address || '';
+          const haystack = `${msg.subject || ''} ${msg.bodyPreview || ''} ${plainBody} ${fromAddr}`.toLowerCase();
+
+          const matches = keywords.some(kw => haystack.includes(kw));
+          if (!matches) continue;
+
+          state.outlookAuth.seenMessageIds.push(msg.id);
+
+          // Fetch PDF attachments if present
+          const pdfs = [];
+          let combinedPdfText = '';
+          if (msg.hasAttachments) {
+            try {
+              const attRes = await fetch(`https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(msg.id)}/attachments`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              if (attRes.ok) {
+                const attData = await attRes.json();
+                for (const att of (attData.value || [])) {
+                  if ((att.name || '').toLowerCase().endsWith('.pdf') && att.contentBytes) {
+                    const bytes = base64ToUint8Array(att.contentBytes);
+                    const extracted = await extractTextFromPdfBytes(bytes);
+                    if (extracted) combinedPdfText += `\n[PDF: ${att.name}]\n${extracted.slice(0, 1200)}`;
+                    pdfs.push({
+                      name: att.name,
+                      sizeKB: Math.max(1, Math.round(bytes.length / 1024)),
+                      extractedText: extracted ? extracted.slice(0, 800) : '',
+                      dataUrl: `data:application/pdf;base64,${att.contentBytes}`
+                    });
+                  }
+                }
+              }
+            } catch (attErr) {
+              console.warn('Attachment fetch skipped:', attErr);
+            }
+          }
+
+          ingestAssignmentRecord({
+            title: (msg.subject || 'New Teams Assignment').replace(/^(re:|fw:|fwd:)\s*/gi, '').trim(),
+            raw: (plainBody + combinedPdfText).trim(),
+            pdfs,
+            source: 'Outlook Auto-Detect'
+          });
+          addedCount++;
+        }
+      } catch (err) {
+        if (!isBackground) showToast('Inbox Check Error', err.message, 'warning');
+      }
+
+      saveState();
+      renderOutlookAuthUI();
+      if (!isBackground && addedCount === 0) {
+        showToast('Inbox Up to Date', 'Checked latest 15 Outlook emails — no new unprocessed Teams assignments found.');
+      }
+    }
+
+    function simulateIncomingAutomationEmail() {
+      ingestAssignmentRecord({
+        title: 'Teams Flow: Psychology — Working Memory Model Test Prep',
+        raw: `New Teams channel assignment detected via Power Automate. Complete the 16-mark essay plan and AO3 evaluation studies (KF case study, dual-task) before ${getFutureDateISO(3)}.`,
+        pdfs: [{ name: 'WMM_Mark_Scheme.pdf', sizeKB: 142, extractedText: 'AO1: Central Executive, Phonological Loop, VSS, Episodic Buffer.', dataUrl: '' }],
+        source: 'Outlook Auto-Detect (Test)'
+      });
+    }
+
+    // =========================================================================
+    // 6. SYSTEM 1 ASSIGNMENT ENGINE, PDF INTAKE & COPILOT PROMPT
+    // =========================================================================
+    function inferSubject(text) {
+      const l = (text || '').toLowerCase();
+      if (l.includes('psych') || l.includes('memory') || l.includes('attachment') || l.includes('ao3')) return 'Psychology';
+      if (l.includes('econ') || l.includes('inflation') || l.includes('elasticity') || l.includes('ad/as') || l.includes('gdp')) return 'Economics';
+      if (l.includes('math') || l.includes('differentiation') || l.includes('integrat') || l.includes('calculus') || l.includes('trig')) return 'Mathematics';
+      if (l.includes('financ') || l.includes('credit') || l.includes('banking')) return 'Financial Services';
+      if (l.includes('religion') || l.includes('ethics') || l.includes('theology')) return 'Religious Education';
+      return 'Mathematics';
+    }
+
+    function detectDueDate(text) {
+      const iso = (text || '').match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      if (iso) return iso[1];
+      return getFutureDateISO(3);
+    }
+
+    function findBestOpenSlot() {
+      const used = new Set(state.assignments.filter(a => !a.done).map(a => a.scheduledSlotId));
+      const slot = ALL_FREE_SLOTS.find(s => !used.has(s.id)) || ALL_FREE_SLOTS[0];
+      return {
+        id: slot.id,
+        day: slot.day,
+        time: slot.time,
+        label: `${slot.day} ${slot.period} (${slot.time} • 45m Free Period)`
+      };
+    }
+
+    function ingestAssignmentRecord({ title, raw, subject, due, pdfs = [], source = 'Manual' }) {
+      const combined = `${title} ${raw}`;
+      const finalSubject = subject || inferSubject(combined);
+      const finalDue = due || detectDueDate(combined);
+      const isTest = /\b(test|exam|assessment|mock|quiz)\b/i.test(combined);
+      const slot = findBestOpenSlot();
+
+      const summary = isTest
+        ? `Upcoming ${finalSubject} assessment on "${title}". Prioritise active recall of key concepts first, then timed exam questions.`
+        : `Complete the ${finalSubject} task "${title}" in short ADHD-friendly blocks before ${finalDue}.`;
+
+      const starter = `Open "${title}" and write down the first 3 bullet points or sub-questions (5 minutes only).`;
+      const steps = isTest
+        ? [
+            `5m: List key formulas/theories tested in "${title}"`,
+            '15m: Closed-book brain dump & active recall',
+            '20m: Complete timed exam questions',
+            '5m: Mark mistakes & log weak areas for Saturday'
+          ]
+        : [
+            `5m: Read instructions for "${title}" & outline sections`,
+            '15m: Draft first half of answers / calculations',
+            '15m: Finish remaining questions & check rubric',
+            '5m: Proofread & submit on Microsoft Teams'
+          ];
+
+      state.assignments.unshift({
+        id: 'asg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        subject: finalSubject,
+        title,
+        raw,
+        due: finalDue,
+        type: isTest ? 'Test' : 'Homework',
+        summary,
+        starter,
+        steps,
+        pdfs,
+        source,
+        scheduledSlotId: slot.id,
+        scheduledDay: slot.day,
+        scheduledTime: slot.time,
+        scheduledLabel: slot.label,
+        done: false
+      });
+
+      // Automatically bump priority in System 2
+      state.topics.unshift({
+        id: 'top_auto_' + Date.now(),
+        subject: finalSubject,
+        name: `${isTest ? 'TEST: ' : 'Task: '}${title}`,
+        status: isTest ? 'test' : 'weak',
+        testDate: finalDue
+      });
+
+      saveState();
+      renderAll();
+      showToast('✅ Assignment Auto-Scheduled', `"${title}" (${finalSubject}) slotted into ${slot.label} & boosted in System 2.`, 'success');
+    }
+
+    function smartParseManualInput() {
+      const titleEl = document.getElementById('assign-title');
+      const rawEl = document.getElementById('assign-raw');
+      const text = `${titleEl.value}\n${rawEl.value}`.trim();
+      if (!text) {
+        showToast('Nothing to Parse', 'Paste your Teams heading or body text first.', 'warning');
+        return;
+      }
+      document.getElementById('assign-subject').value = inferSubject(text);
+      document.getElementById('assign-due').value = detectDueDate(text);
+      if (!titleEl.value.trim()) {
+        titleEl.value = rawEl.value.trim().split('\n')[0].slice(0, 70);
+      }
+      showToast('Smart Parsed!', 'Detected subject and due date automatically.', 'success');
+    }
+
+    function addManualAssignment() {
+      const subject = document.getElementById('assign-subject').value;
+      const due = document.getElementById('assign-due').value || getFutureDateISO(3);
+      const title = document.getElementById('assign-title').value.trim();
+      const raw = document.getElementById('assign-raw').value.trim();
+
+      if (!title && !raw) {
+        showToast('Missing Details', 'Enter a Teams heading or paste instructions first.', 'warning');
+        return;
+      }
+
+      const finalTitle = title || raw.split('\n')[0].slice(0, 65);
+      ingestAssignmentRecord({ title: finalTitle, raw, subject, due, pdfs: [...pendingManualPdfs], source: 'Manual Intake' });
+
+      document.getElementById('assign-title').value = '';
+      document.getElementById('assign-raw').value = '';
+      pendingManualPdfs = [];
+      renderPendingPdfs();
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    function copyRedirectUri() {
+      const uri = getRedirectUri();
+      copyTextToClipboard(uri);
+      showToast('Redirect URI Copied', uri, 'success');
+    }
+
+    function copyCopilotPrompt() {
+      const subject = document.getElementById('assign-subject').value;
+      const due = document.getElementById('assign-due').value || 'soon';
+      const title = document.getElementById('assign-title').value.trim() || '[Assignment Title]';
+      const raw = document.getElementById('assign-raw').value.trim() || '[Paste Teams Instructions]';
+      const pdfNotes = pendingManualPdfs.map(p => `PDF (${p.name}): ${p.extractedText || 'Attached'}`).join('\n');
+
+      const prompt = `Turn this A-Level ${subject} assignment (Due: ${due}) into an ADHD-friendly plan:
+1. Plain-English Summary (2-3 short sentences)
+2. 5-Minute Starter Action
+3. 4-5 Small Step-by-Step Instructions with minute estimates
+
+Heading: ${title}
+Instructions: ${raw}
+${pdfNotes}`;
+
+      copyTextToClipboard(prompt);
+      showToast('Copilot Prompt Copied!', 'Paste directly into Microsoft Copilot (free tier).', 'success');
+    }
+
+    // PDF Upload & Drag/Drop
+    function handlePdfDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('border-indigo-500'); }
+    function handlePdfDragLeave(e) { e.currentTarget.classList.remove('border-indigo-500'); }
+    function handlePdfDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-indigo-500');
+      if (e.dataTransfer?.files?.length) processPdfFiles(e.dataTransfer.files);
+    }
+    function handlePdfFileSelect(e) {
+      if (e.target?.files?.length) processPdfFiles(e.target.files);
+      e.target.value = '';
+    }
+
+    async function processPdfFiles(fileList) {
+      for (const file of Array.from(fileList)) {
+        if (!file.name.toLowerCase().endsWith('.pdf')) continue;
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const extracted = await extractTextFromPdfBytes(bytes);
+        const reader = new FileReader();
+        const dataUrl = await new Promise(r => { reader.onload = () => r(reader.result); reader.readAsDataURL(file); });
+        pendingManualPdfs.push({
+          name: file.name,
+          sizeKB: Math.max(1, Math.round(file.size / 1024)),
+          extractedText: extracted ? extracted.slice(0, 800) : '',
+          dataUrl
+        });
+      }
+      renderPendingPdfs();
+      showToast('PDF Attached', `${pendingManualPdfs.length} PDF(s) ready.`, 'success');
+    }
+
+    function renderPendingPdfs() {
+      const el = document.getElementById('pending-pdfs-list');
+      if (!el) return;
+      el.innerHTML = pendingManualPdfs.map((p, i) => `
+        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+          📄 ${escapeHtml(p.name)} (${p.sizeKB}KB)
+          <button type="button" onclick="removePendingPdf(${i})" class="ml-1 hover:text-rose-500">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function removePendingPdf(idx) {
+      pendingManualPdfs.splice(idx, 1);
+      renderPendingPdfs();
+    }
+
+    function toggleAssignmentDone(id) {
+      const a = state.assignments.find(x => x.id === id);
+      if (a) { a.done = !a.done; saveState(); renderAll(); }
+    }
+
+    function deleteAssignment(id) {
+      state.assignments = state.assignments.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. SYSTEM 2: 45-MINUTE REVISION PRIORITISER & TIMER
+    // =========================================================================
+    function addTopic() {
+      const subject = document.getElementById('topic-subject').value;
+      const name = document.getElementById('topic-name').value.trim();
+      const status = document.getElementById('topic-status').value;
+      const testDate = document.getElementById('topic-test-date').value;
+      if (!name) {
+        showToast('Enter a Topic', 'Type a topic area to add to System 2.', 'warning');
+        return;
+      }
+      state.topics.unshift({
+        id: 'top_' + Date.now(),
+        subject,
+        name,
+        status: testDate ? 'test' : status,
+        testDate: testDate || ''
+      });
+      document.getElementById('topic-name').value = '';
+      document.getElementById('topic-test-date').value = '';
+      saveState();
+      renderAll();
+      showToast('Topic Added', `${subject}: ${name} added to your 45m free-period engine.`, 'success');
+    }
+
+    function cycleTopicStatus(id) {
+      const t = state.topics.find(x => x.id === id);
+      if (!t) return;
+      const order = ['normal', 'weak', 'test'];
+      t.status = order[(order.indexOf(t.status) + 1) % order.length];
+      saveState();
+      renderAll();
+    }
+
+    function deleteTopic(id) {
+      state.topics = state.topics.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function computeRevisionQueue() {
+      const scored = state.topics.map((t, idx) => {
+        let score = 10 - idx * 0.1;
+        let reason = 'Balanced Rotation';
+        if (t.status === 'test') { score += 100; reason = t.testDate ? `Test (${t.testDate})` : 'Upcoming Test Priority'; }
+        else if (t.status === 'weak') { score += 50; reason = 'Low Confidence Boost'; }
+        if (t.testDate) {
+          const daysAway = Math.max(0, Math.ceil((new Date(t.testDate) - new Date()) / 86400000));
+          score += Math.max(0, 30 - daysAway);
+        }
+        return { ...t, score, reason };
+      }).sort((a, b) => b.score - a.score);
+
+      const defaults = ['Mathematics', 'Economics', 'Psychology'];
+      return ALL_FREE_SLOTS.map((slot, i) => {
+        const assigned = state.assignments.find(a => !a.done && a.scheduledSlotId === slot.id);
+        if (assigned) {
+          return { ...slot, subject: assigned.subject, topic: `Teams Task: ${assigned.title}`, tag: 'System 1 Task' };
+        }
+        if (scored.length > 0) {
+          const pick = (scored[0].status === 'test' && i % 2 === 0) ? scored[0] : scored[i % scored.length];
+          return { ...slot, subject: pick.subject, topic: pick.name, tag: pick.reason };
+        }
+        return { ...slot, subject: defaults[i % defaults.length], topic: 'Add topic in System 2 (or review last lesson)', tag: 'Balanced Rotation' };
+      });
+    }
+
+    let timerSeconds = 45 * 60, timerTotal = 45 * 60, timerInterval = null;
+    function setTimerMode(mins) {
+      clearInterval(timerInterval); timerInterval = null;
+      timerTotal = mins * 60; timerSeconds = timerTotal;
+      document.getElementById('btn-timer-toggle').textContent = 'Start Focus';
+      updateTimerDisplay();
+      [45, 25, 10].forEach(m => {
+        const el = document.getElementById(`timer-mode-${m}`);
+        if (el) el.className = m === mins ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-surface-700';
+      });
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Resume Focus'; return; }
+      btn.textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Start Focus';
+          showToast('45m Block Complete!', 'Take a 5-minute water/stretch break before transitioning.', 'success');
+          return;
+        }
+        timerSeconds--;
+        updateTimerDisplay();
+      }, 1000);
+    }
+    function resetTimer() {
+      clearInterval(timerInterval); timerInterval = null; timerSeconds = timerTotal;
+      document.getElementById('btn-timer-toggle').textContent = 'Start Focus';
+      updateTimerDisplay();
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 8. MASTER WEEKLY SCHEDULE BUILDER & OUTLOOK .ICS EXPORT
+    // =========================================================================
+    function buildFullDaySchedule(dayName) {
+      const revQueue = computeRevisionQueue();
+      const blocks = [
+        { time: '06:15–07:05', title: 'Morning Routine (Wake, Hygiene, Dressed, Breakfast)' },
+        { time: '07:05–07:15', title: 'Final Prep & Leave for School' }
+      ];
+
+      if (SCHOOL_TIMETABLE[dayName]) {
+        SCHOOL_TIMETABLE[dayName].forEach(p => {
+          if (p.type === 'free') {
+            const mapped = revQueue.find(r => r.id === p.slotId);
+            blocks.push({ time: p.time, title: `${p.title.split(':')[0]}: 45m Rev → ${mapped ? mapped.subject : 'Study'} (${mapped ? mapped.topic : 'Free'})` });
+          } else {
+            blocks.push({ time: p.time, title: p.title });
+          }
+        });
+      }
+
+      if (dayName === 'Monday') {
+        blocks.push(
+          { time: '16:45–17:30', title: 'Travel Home & Quick Snack' },
+          { time: '17:30–19:00', title: 'Online Tutoring (At Home — No Gym)' },
+          { time: '19:00–20:45', title: 'Dinner, Decompress & Protected Free Time' }
+        );
+      } else if (dayName === 'Tuesday') {
+        blocks.push(
+          { time: '17:30–18:00', title: 'Food & Decompress' },
+          { time: '18:00–19:15', title: 'Gym Session A' },
+          { time: '19:15–19:50', title: 'Dinner & Shower' },
+          { time: '19:50–20:40', title: 'Maths 50m Block (25m / 5m / 20m)' }
+        );
+      } else if (dayName === 'Wednesday') {
+        const cfg = {
+          light: { g: 'Gym Session B (Upper-Body)', s: 'Economics 50m Block' },
+          moderate: { g: 'Moderate Rugby (Skip Gym)', s: 'Economics 50m Block (If energy)' },
+          heavy: { g: 'Heavy Rugby (Replaces Gym)', s: 'Rest (Economics shifts to Saturday)' }
+        }[state.wedRugbyIntensity] || { g: 'Gym Session B', s: 'Economics 50m Block' };
+        blocks.push(
+          { time: '17:30–18:00', title: 'Snack & Decompress' },
+          { time: '18:00–19:15', title: cfg.g },
+          { time: '19:15–19:50', title: 'Dinner & Shower' },
+          { time: '19:50–20:40', title: cfg.s }
+        );
+      } else if (dayName === 'Thursday') {
+        blocks.push(
+          { time: '17:30–18:25', title: 'Early Meal, Kit Prep & Travel' },
+          { time: '18:30–20:00', title: 'Rugby Training (No Gym, No Study)' },
+          { time: '20:00–20:45', title: 'Travel Home, Shower & Recovery' }
+        );
+      } else if (dayName === 'Friday') {
+        blocks.push(
+          { time: '17:30–18:00', title: 'Snack & Decompress' },
+          { time: '18:00–19:00', title: state.friSatSwapped ? 'Social Plans (Gym & Psych → Saturday)' : 'Gym C OR Psychology Revision' },
+          { time: '19:00–20:45', title: 'Dinner & Flexible Social Evening' }
+        );
+      } else if (dayName === 'Saturday') {
+        blocks.splice(0, 2, { time: '07:30–08:30', title: 'Wake Up, Breakfast & Hygiene' });
+        blocks.push(
+          { time: '09:30–10:30', title: 'Mathematics Revision' },
+          { time: '10:45–11:45', title: state.wedRugbyIntensity === 'heavy' ? 'Economics (Moved from Wed)' : 'Economics Revision' },
+          { time: '13:15–14:15', title: state.friSatSwapped ? 'Gym C (Swapped from Fri)' : 'Optional Gym (If Fri missed)' },
+          { time: '15:00–15:50', title: 'Psychology Revision & Catch-Up' },
+          { time: '15:50–20:45', title: 'Socialising, Hobbies & Free Time' }
+        );
+      } else if (dayName === 'Sunday') {
+        blocks.splice(0, 2, { time: 'Morning', title: 'Pre-Match Meal, Travel & Warm-Up' });
+        blocks.push(
+          { time: '~10:30–12:00', title: 'Rugby Match & Return Home (~12:00 PM)' },
+          { time: '12:00–14:00', title: 'Shower, Recovery Meal & Rest' },
+          { time: '19:30–19:50', title: '20-Minute Sunday Weekly Reset' }
+        );
+      }
+
+      blocks.push(
+        { time: '20:45–21:00', title: 'Wind-Down & Prep Bag/Clothes' },
+        { time: '21:00–21:20', title: 'Skincare Routine (Immediately Before Bed)' },
+        { time: '21:30', title: 'Lights Out (8h 45m Sleep Target)' }
+      );
+      return blocks;
+    }
+
+    function formatICSDate(dateObj, hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const d = new Date(dateObj);
+      d.setHours(h, m, 0, 0);
+      return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSingleAssignmentICS(id) {
+      const a = state.assignments.find(x => x.id === id);
+      if (!a) return;
+      const targetDate = getNextDateForDayName(a.scheduledDay || 'Monday');
+      const [s, e] = (a.scheduledTime || '09:25–10:15').split('–');
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Master Student OS//EN', 'BEGIN:VEVENT',
+        `UID:${a.id}@masterstudentos`,
+        `DTSTAMP:${formatICSDate(new Date(), '08:00')}`,
+        `DTSTART:${formatICSDate(targetDate, s)}`,
+        `DTEND:${formatICSDate(targetDate, e || '10:15')}`,
+        `SUMMARY:[${a.subject}] ${a.title}`,
+        `DESCRIPTION:Summary: ${a.summary}\\nStarter: ${a.starter}\\nSteps: ${a.steps.join(' | ')}`,
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      downloadFile(`${a.subject}-${a.title.slice(0, 18).replace(/\s+/g, '_')}.ics`, ics, 'text/calendar;charset=utf-8');
+      showToast('Outlook .ics Ready', 'Open the downloaded file to add to Outlook Calendar.', 'success');
+    }
+
+    function exportAllICS() {
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const events = [];
+      days.forEach(d => {
+        const dt = getNextDateForDayName(d);
+        buildFullDaySchedule(d).forEach((b, i) => {
+          const m = b.time.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
+          if (!m) return;
+          events.push(['BEGIN:VEVENT', `UID:wk-${d}-${i}@masterstudentos`, `DTSTAMP:${formatICSDate(new Date(), '08:00')}`, `DTSTART:${formatICSDate(dt, m[1])}`, `DTEND:${formatICSDate(dt, m[2])}`, `SUMMARY:${b.title}`, 'END:VEVENT'].join('\r\n'));
+        });
+      });
+      downloadFile('Master_Student_OS_Week.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', ...events, 'END:VCALENDAR'].join('\r\n'), 'text/calendar;charset=utf-8');
+      showToast('Full Week .ics Downloaded', 'Import into Outlook Calendar on phone or laptop.', 'success');
+    }
+
+    function exportBackupJSON() {
+      downloadFile('Master_Student_OS_Backup.json', JSON.stringify(state, null, 2), 'application/json');
+      showToast('Backup Exported', 'Save to OneDrive/iCloud to restore on another device.', 'success');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(ev.target.result) };
+          saveState(); renderAll();
+          showToast('Backup Restored', 'All assignments, topics & settings loaded.', 'success');
+        } catch (err) { showToast('Invalid JSON', 'Could not read backup file.', 'warning'); }
+      };
+      r.readAsText(file);
+    }
+
+    // =========================================================================
+    // 9. UI HELPERS & RENDERERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, msg = '', variant = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100',
+        warning: 'bg-amber-950/95 border-amber-500/40 text-amber-100',
+        info: 'bg-slate-900/95 border-indigo-500/40 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl border p-3.5 shadow-xl backdrop-blur-md ${styles[variant] || styles.info}`;
+      el.innerHTML = `<div class="flex items-start justify-between gap-2"><div><div class="text-xs font-extrabold">${escapeHtml(title)}</div>${msg ? `<p class="text-[11px] opacity-90 mt-0.5">${escapeHtml(msg)}</p>` : ''}</div><button type="button" class="text-xs opacity-70 hover:opacity-100">✕</button></div>`;
+      el.querySelector('button').onclick = () => el.remove();
+      c.appendChild(el);
+      setTimeout(() => { if (el.isConnected) el.remove(); }, 5500);
+    }
+
+    function getFutureDateISO(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+    function getTodayDayName() { return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()]; }
+    function getNextDateForDayName(name) {
+      const map = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
+      const d = new Date(); d.setDate(d.getDate() + ((map[name] - d.getDay() + 7) % 7)); return d;
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId; saveState();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.className = b.dataset.tab === tabId
+          ? 'nav-tab px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition'
+          : 'nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-surface-800 transition';
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(b => {
+        b.className = b.dataset.tab === tabId
+          ? 'nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold bg-indigo-600 text-white'
+          : 'nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400';
+      });
+    }
+
+    function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+    function toggleLowEnergy() { state.lowEnergyMode = !state.lowEnergyMode; saveState(); renderAll(); }
+    function updateWedRugby(v) { state.wedRugbyIntensity = v; saveState(); renderAll(); }
+    function toggleFriSatSwap() { state.friSatSwapped = !state.friSatSwapped; saveState(); renderAll(); }
+    function updateOutlookClientId(v) { state.outlookAuth.clientId = (v || DEFAULT_ENTRA_CLIENT_ID).trim(); saveState(); }
+    function updateOutlookFilter(v) { state.outlookAuth.keywords = (v || 'Teams').trim(); saveState(); }
+    function toggleChecklist(key, id) { const it = state[key]?.find(x => x.id === id); if (it) { it.done = !it.done; saveState(); renderAll(); } }
+    function resetChecklist(key) { state[key]?.forEach(i => i.done = false); saveState(); renderAll(); }
+    function incrementWeeklyTracker(id, d) { const it = state.weeklyTracker.find(x => x.id === id); if (it) { it.count = Math.max(0, it.count + d); saveState(); renderAll(); } }
+    function resetWeeklyTracker() { state.weeklyTracker.forEach(i => i.count = 0); saveState(); renderAll(); }
+
+    function renderOutlookAuthUI() {
+      const badge = document.getElementById('outlook-sync-badge');
+      const btnConn = document.getElementById('btn-connect-outlook');
+      const btnDisc = document.getElementById('btn-disconnect-outlook');
+      const statusLine = document.getElementById('outlook-status-line');
+      const uriEl = document.getElementById('outlook-redirect-uri');
+      if (uriEl) uriEl.value = getRedirectUri();
+
+      const connected = Boolean(state.outlookAuth.accessToken);
+      if (connected) {
+        badge.textContent = state.outlookAuth.userEmail || 'Connected';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+        btnConn.textContent = '✅ Connected (Auto-Polling)';
+        btnDisc.classList.remove('hidden');
+        statusLine.textContent = `Signed in as ${state.outlookAuth.userName || state.outlookAuth.userEmail} • Polling every 60s${state.outlookAuth.lastChecked ? ` • Last: ${state.outlookAuth.lastChecked}` : ''}`;
+      } else {
+        badge.textContent = 'Disconnected';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-surface-700 text-slate-600 dark:text-slate-300';
+        btnConn.textContent = '📧 Connect Outlook & Auto-Detect';
+        btnDisc.classList.add('hidden');
+        statusLine.textContent = 'Engine: Built-in Zero-Dependency PKCE Ready • Auto-poll: Off';
+      }
+    }
+
+    function renderAll() {
+      // Low Energy Banner
+      const leBanner = document.getElementById('low-energy-banner');
+      const leDot = document.getElementById('low-energy-dot');
+      leBanner.classList.toggle('hidden', !state.lowEnergyMode);
+      leDot.className = state.lowEnergyMode ? 'w-2 h-2 rounded-full bg-amber-500 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-400';
+
+      // Top Next Action Banner
+      const today = getTodayDayName();
+      document.getElementById('banner-day-pill').textContent = today;
+      const sched = buildFullDaySchedule(today);
+      const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+      let cur = sched[0];
+      for (const b of sched) {
+        const m = b.time.match(/(\d{2}):(\d{2})/);
+        if (m && Number(m[1]) * 60 + Number(m[2]) <= nowM) cur = b;
+      }
+      document.getElementById('banner-next-action').textContent = `${cur.time} — ${cur.title}`;
+
+      // Assignments List
+      const activeAsg = state.assignments.filter(a => !a.done);
+      document.getElementById('assign-badge-total').textContent = `${activeAsg.length} Active`;
+      const asgEl = document.getElementById('assignments-list');
+      asgEl.innerHTML = state.assignments.length === 0
+        ? `<div class="fallback-card rounded-2xl p-8 text-center text-xs text-slate-500 dark:text-slate-400">No assignments tracked yet. Connect Outlook above or add one manually on the left.</div>`
+        : state.assignments.map(a => `
+          <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-3 ${a.done ? 'opacity-60' : ''}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${escapeHtml(a.subject)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-500/10 text-slate-500">${escapeHtml(a.source || 'Manual')}</span>
+                  <span class="text-xs text-slate-500">Due: <strong>${escapeHtml(a.due)}</strong></span>
+                </div>
+                <h4 class="font-extrabold text-sm sm:text-base mt-1 ${a.done ? 'line-through' : ''}">${escapeHtml(a.title)}</h4>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="exportSingleAssignmentICS('${a.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">+ Outlook (.ics)</button>
+                <button onclick="toggleAssignmentDone('${a.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/15 text-emerald-600 dark:text-emerald-300">${a.done ? 'Undo' : '✓ Done'}</button>
+                <button onclick="deleteAssignment('${a.id}')" class="p-1 text-slate-400 hover:text-rose-500">✕</button>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs"><strong>📅 Slotted:</strong> ${escapeHtml(a.scheduledLabel)}</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300"><strong>Summary:</strong> ${escapeHtml(a.summary)}</p>
+            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs"><strong>⚡ 5-Min Starter:</strong> ${escapeHtml(a.starter)}</div>
+            <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-300">${a.steps.map(s => `<li>• ${escapeHtml(s)}</li>`).join('')}</ul>
+            ${(a.pdfs && a.pdfs.length) ? `<div class="flex flex-wrap gap-1.5 pt-1">${a.pdfs.map(p => p.dataUrl ? `<a href="${p.dataUrl}" download="${escapeHtml(p.name)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 text-indigo-500 hover:underline">📄 ${escapeHtml(p.name)} (${p.sizeKB}KB)</a>` : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-500/10">📄 ${escapeHtml(p.name)}</span>`).join('')}</div>` : ''}
+          </div>
+        `).join('');
+
+      // System 2 Revision
+      const queue = computeRevisionQueue();
+      document.getElementById('rev-hero-subject').textContent = `${queue[0].subject} — 45m`;
+      document.getElementById('rev-hero-topic').textContent = queue[0].topic;
+      document.getElementById('rev-priority-reason').textContent = queue[0].tag;
+
+      document.getElementById('topics-list').innerHTML = state.topics.length === 0
+        ? `<p class="text-xs text-slate-400 italic">Starting fresh — add your topics above whenever ready.</p>`
+        : state.topics.map(t => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 border border-slate-200/70 dark:border-slate-700/60 text-xs">
+            <div class="truncate"><strong class="text-indigo-500">${escapeHtml(t.subject)}:</strong> ${escapeHtml(t.name)} ${t.testDate ? `<span class="text-amber-500">(${escapeHtml(t.testDate)})</span>` : ''}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="cycleTopicStatus('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-surface-700 font-semibold">${t.status === 'test' ? '🔥 Test' : t.status === 'weak' ? '⚠️ Weak' : '🔄 Normal'}</button>
+              <button onclick="deleteTopic('${t.id}')" class="text-slate-400 hover:text-rose-500">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+      document.getElementById('free-periods-grid').innerHTML = queue.map(s => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-surface-900 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="flex justify-between text-xs font-bold"><span>${s.day} ${s.period}</span><span class="font-mono text-slate-500">${s.time}</span></div>
+          <div class="text-sm font-extrabold text-indigo-500 mt-0.5">${escapeHtml(s.subject)}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 truncate">${escapeHtml(s.topic)}</div>
+        </div>
+      `).join('');
+
+      // Master Timetable
+      document.getElementById('wed-rugby-select').value = state.wedRugbyIntensity;
+      const swapBtn = document.getElementById('btn-fri-sat-swap');
+      swapBtn.textContent = state.friSatSwapped ? '⇄ Friday Social Swap: ON' : '⇄ Friday Social Swap: Off';
+      document.getElementById('master-week-grid').innerHTML = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => `
+        <div class="fallback-card rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-4 shadow-sm">
+          <h3 class="font-extrabold text-sm pb-2 mb-2 border-b border-slate-100 dark:border-slate-700">${day}</h3>
+          <div class="space-y-1.5 text-xs">${buildFullDaySchedule(day).map(b => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-surface-900/75"><div class="font-mono text-[10px] text-slate-400">${escapeHtml(b.time)}</div><div class="font-semibold">${escapeHtml(b.title)}</div></div>`).join('')}</div>
+        </div>
+      `).join('');
+
+      // Checklists & Counters
+      ['morningChecklist', 'eveningChecklist', 'sundayChecklist'].forEach(key => {
+        const mapId = { morningChecklist: 'morning-checklist', eveningChecklist: 'evening-checklist', sundayChecklist: 'sunday-checklist' }[key];
+        document.getElementById(mapId).innerHTML = state[key].map(i => `
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-surface-900/70 cursor-pointer">
+            <input type="checkbox" ${i.done ? 'checked' : ''} onchange="toggleChecklist('${key}', '${i.id}')" class="w-4 h-4 rounded text-indigo-600" />
+            <span class="${i.done ? 'line-through text-slate-400' : ''}">${escapeHtml(i.text)}</span>
+          </label>
+        `).join('');
+      });
+
+      document.getElementById('weekly-tracker-list').innerHTML = state.weeklyTracker.map(w => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900/70 text-xs">
+          <div><div class="font-bold">${escapeHtml(w.label)}</div><div class="text-slate-500">${w.count} / ${w.target}</div></div>
+          <div class="flex gap-1.5">
+            <button onclick="incrementWeeklyTracker('${w.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-surface-700 font-bold">-</button>
+            <button onclick="incrementWeeklyTracker('${w.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      renderOutlookAuthUI();
+    }
+
+    // Bind all handlers cleanly to window
+    Object.assign(window, {
+      switchTab, toggleTheme, toggleLowEnergy, updateWedRugby, toggleFriSatSwap,
+      connectOutlookPopup, connectOutlookRedirect, disconnectOutlook, checkOutlookInbox,
+      simulateIncomingAutomationEmail, updateOutlookClientId, updateOutlookFilter, copyRedirectUri,
+      smartParseManualInput, addManualAssignment, copyCopilotPrompt,
+      handlePdfDragOver, handlePdfDragLeave, handlePdfDrop, handlePdfFileSelect, removePendingPdf,
+      toggleAssignmentDone, deleteAssignment, exportSingleAssignmentICS, exportAllICS,
+      addTopic, cycleTopicStatus, deleteTopic, setTimerMode, toggleTimer, resetTimer,
+      toggleChecklist, resetChecklist, incrementWeeklyTracker, resetWeeklyTracker,
+      exportBackupJSON, importBackupJSON
+    });
+
+    window.onload = async function () {
+      document.getElementById('assign-due').value = getFutureDateISO(3);
+      document.getElementById('outlook-client-id').value = state.outlookAuth.clientId || DEFAULT_ENTRA_CLIENT_ID;
+      document.getElementById('outlook-filter-keyword').value = state.outlookAuth.keywords || 'Teams, Assignment, Homework, Coursework, Test';
+
+      const wasCallback = await handleOAuthCallbackOnLoad();
+      if (wasCallback && window.opener) return;
+
+      switchTab(state.activeTab || 'assignments');
+      renderAll();
+
+      if (state.outlookAuth.accessToken) {
+        startOutlookPolling();
+        checkOutlookInbox(true);
+      }
+    };
+  </script>
+</body>
+</html>
