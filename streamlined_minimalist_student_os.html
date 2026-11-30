@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Streamlined" />
+  <meta name="theme-color" content="#EAEAEA" id="meta-theme-color" />
+  <title>Streamlined</title>
+
+  <!-- Minimalist Black Star SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFFFF'/%3E%3Cpath d='M32 10 L37.8 26.2 L54 32 L37.8 37.8 L32 54 L26.2 37.8 L10 32 L26.2 26.2 Z' fill='%230D0D0D' stroke='%230D0D0D' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- Static Fallback Apple Touch Icon (Replaced dynamically with 180x180 PNG on load) -->
+  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FFFFFF'/%3E%3Cpath d='M90 30 L106 74 L150 90 L106 106 L90 150 L74 106 L30 90 L74 74 Z' fill='%230D0D0D' stroke='%230D0D0D' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Instant Theme Hydration (Prevents Flash of Wrong Theme) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('streamlined_theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', '#0B0B0C');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --canvas: #EAEAEA;
+      --header-bg: rgba(234, 234, 234, 0.88);
+      --card: #FFFFFF;
+      --card-border: #E2E2E2;
+      --hero-bg: #0D0D0D;
+      --hero-text: #FFFFFF;
+      --hero-muted: rgba(255, 255, 255, 0.68);
+      --hero-pill: rgba(255, 255, 255, 0.14);
+      --tile: #F3F3F3;
+      --ink: #111111;
+      --muted: #666666;
+      --btn-primary-bg: #0D0D0D;
+      --btn-primary-text: #FFFFFF;
+      --nav-bg: rgba(13, 13, 13, 0.92);
+      --nav-text: rgba(255, 255, 255, 0.65);
+      --nav-active-bg: #FFFFFF;
+      --nav-active-text: #0D0D0D;
+      --input-bg: #F3F3F3;
+      --focus-ring: #0D0D0D;
+    }
+
+    html.dark {
+      --canvas: #0B0B0C;
+      --header-bg: rgba(11, 11, 12, 0.88);
+      --card: #161618;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --hero-bg: #1E1E22;
+      --hero-text: #F5F5F7;
+      --hero-muted: #9A9AA0;
+      --hero-pill: rgba(255, 255, 255, 0.10);
+      --tile: #1F1F23;
+      --ink: #F5F5F7;
+      --muted: #9A9AA0;
+      --btn-primary-bg: #FFFFFF;
+      --btn-primary-text: #0D0D0D;
+      --nav-bg: rgba(28, 28, 32, 0.92);
+      --nav-text: #9A9AA0;
+      --nav-active-bg: #FFFFFF;
+      --nav-active-text: #0D0D0D;
+      --input-bg: #1F1F23;
+      --focus-ring: #FFFFFF;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--canvas);
+      color: var(--ink);
+      margin: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .bento-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero-card {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+    }
+
+    .bento-tile {
+      background: var(--tile);
+      border-radius: 16px;
+    }
+
+    .text-muted { color: var(--muted); }
+    .text-ink { color: var(--ink); }
+    .border-hairline { border-color: var(--card-border); }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-secondary {
+      background: var(--tile);
+      color: var(--ink);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .micro-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .heading-tight { letter-spacing: -0.025em; }
+
+    .field-input {
+      background: var(--input-bg);
+      color: var(--ink);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      outline: none;
+      width: 100%;
+    }
+    .field-input:focus {
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    /* Prevent iOS Safari Auto-Zoom on Inputs */
+    @media (max-width: 768px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Custom Minimalist Checkbox */
+    .mono-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .mono-check:checked {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+    }
+    .mono-check:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid var(--btn-primary-text);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-0.5px, -1px);
+    }
+
+    /* Floating Glassmorphic Bottom Pill Nav */
+    .floating-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 40;
+      pointer-events: none;
+      padding: 0 16px;
+    }
+    .floating-nav {
+      pointer-events: auto;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+    .nav-item {
+      color: var(--nav-text);
+      border-radius: 999px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .nav-item.active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-text);
+      font-weight: 700;
+    }
+
+    /* Smooth Collapsible Accordion */
+    .accordion-chevron {
+      transition: transform 0.22s ease;
+    }
+    .accordion-card[data-open="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-body {
+      display: none;
+    }
+    .accordion-card[data-open="true"] .accordion-body {
+      display: block;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Monochrome Toast Stack (No alert/confirm) -->
+  <div id="toast-stack" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full px-3 pointer-events-none"></div>
+
+  <!-- Ultra-Clean Minimalist Header -->
+  <header class="app-header sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <!-- Left: Filled Star Logo + Streamlined -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 32 32" class="w-7 h-7 fill-current text-ink" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 2.5 L19.4 12.6 L29.5 16 L19.4 19.4 L16 29.5 L12.6 19.4 L2.5 16 L12.6 12.6 Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h1 class="font-extrabold text-lg sm:text-xl heading-tight leading-none tracking-tight">Streamlined</h1>
+      </div>
+
+      <!-- Right: Compact Dark/Light Toggle + Discreet Sync Pill -->
+      <div class="flex items-center gap-2">
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle Dark Mode" class="btn-secondary w-9 h-9 flex items-center justify-center" title="Toggle Dark / Light Mode">
+          <!-- Sun Icon (shown in Dark Mode) -->
+          <svg id="icon-sun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in Light Mode) -->
+          <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="btn-open-sync" type="button" class="btn-primary px-3.5 py-2 text-xs flex items-center gap-2">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full opacity-60 bg-current"></span>
+          <span id="sync-status-label">Sync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Bento Workspace -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Low-Energy Mode Active Strip -->
+    <div id="low-energy-banner" class="hidden bento-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <span class="micro-label">MINIMUM VIABLE DAY ACTIVE</span>
+        <p class="text-xs text-muted mt-1">
+          Zero guilt. Shrink today to: <strong class="text-ink">10 min of questions</strong>, <strong class="text-ink">2 sets of top 3 gym compounds</strong> (only if recovered), bag essentials, <strong class="text-ink">9:00 PM skincare</strong>, and <strong class="text-ink">9:30 PM sleep</strong>.
+        </p>
+      </div>
+      <button id="btn-exit-le" type="button" class="btn-primary px-4 py-2 text-xs shrink-0">Exit Low-Energy</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TODAY (ZERO-FRICTION DAILY BRIEF)                            -->
+    <!-- =================================================================== -->
+    <section id="panel-today" class="tab-panel space-y-5">
+      <!-- Hero Card -->
+      <div class="hero-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="today-date-label" class="micro-label" style="color: var(--hero-muted);">TODAY</span>
+          <button id="btn-low-energy-hero" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition" style="background: var(--hero-pill); color: var(--hero-text);">
+            <span id="le-hero-dot" class="w-2 h-2 rounded-full bg-current opacity-50"></span>
+            <span id="le-hero-label">Low-Energy Mode</span>
+          </button>
+        </div>
+
+        <div>
+          <div id="today-hero-time" class="micro-label mb-1.5" style="color: var(--hero-muted);">--:--</div>
+          <h2 id="today-hero-title" class="text-2xl sm:text-3xl font-extrabold heading-tight leading-tight">
+            Loading your schedule...
+          </h2>
+          <p id="today-hero-sub" class="text-xs sm:text-sm mt-2" style="color: var(--hero-muted);">
+            Follow the next block. No over-planning.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-white/10">
+          <button type="button" data-jump-tab="tasks" class="px-4 py-2 rounded-full text-xs font-semibold bg-white text-[#0D0D0D]">Open Tasks</button>
+          <button type="button" data-jump-tab="study" class="px-4 py-2 rounded-full text-xs font-semibold" style="background: var(--hero-pill); color: var(--hero-text);">45m Focus</button>
+          <button type="button" data-jump-tab="routine" class="px-4 py-2 rounded-full text-xs font-semibold" style="background: var(--hero-pill); color: var(--hero-text);">Routine & Gym</button>
+        </div>
+      </div>
+
+      <!-- 3 Compact Bento Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Next Assignment Due -->
+        <div class="bento-card p-5 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="micro-label text-muted">NEXT ASSIGNMENT</span>
+            <span id="today-asg-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bento-tile">0 ACTIVE</span>
+          </div>
+          <div id="today-next-asg-body" class="space-y-2.5 flex-1"></div>
+        </div>
+
+        <!-- Card 2: Next 45-Min Free-Period Revision Pick -->
+        <div class="bento-card p-5 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="micro-label text-muted">45M REVISION PICK</span>
+            <span id="today-rev-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bento-tile">ROTATION</span>
+          </div>
+          <div class="space-y-1 flex-1">
+            <h3 id="today-rev-subject" class="text-lg font-extrabold heading-tight">Mathematics</h3>
+            <p id="today-rev-topic" class="text-xs text-muted">Add topics or a test date in Study to auto-prioritise.</p>
+          </div>
+          <button type="button" data-jump-tab="study" class="btn-secondary w-full py-2 text-xs">Start 45m Timer</button>
+        </div>
+
+        <!-- Card 3: Today's Training & Evening Anchor -->
+        <div class="bento-card p-5 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="micro-label text-muted">EVENING & TRAINING</span>
+            <span id="today-day-short" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bento-tile">TODAY</span>
+          </div>
+          <div id="today-evening-list" class="space-y-2 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Quick Today Checklist -->
+      <div class="bento-card p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="micro-label text-muted">DAILY ESSENTIALS</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">Quick Today Checklist</h3>
+          </div>
+          <button id="btn-reset-today-check" type="button" class="btn-secondary px-3 py-1 text-[11px]">Reset</button>
+        </div>
+        <div id="today-checklist-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: TASKS (SYSTEM 1 — TEAMS ASSIGNMENTS, PDF, COPILOT, OUTLOOK)  -->
+    <!-- =================================================================== -->
+    <section id="panel-tasks" class="tab-panel hidden space-y-5">
+
+      <!-- Outlook Auto-Detect Status Strip -->
+      <div class="bento-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="tasks-outlook-dot" class="w-2.5 h-2.5 rounded-full bg-current opacity-30"></span>
+          <div class="text-xs">
+            <strong class="font-bold">Outlook Auto-Detect</strong>
+            <span id="tasks-outlook-status" class="text-muted ml-1">Disconnected • Entra ID pre-wired</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-tasks-check-outlook" type="button" class="btn-secondary px-3.5 py-1.5 text-xs">Check Inbox</button>
+          <button id="btn-tasks-open-outlook" type="button" class="btn-primary px-3.5 py-1.5 text-xs">Connect Outlook</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Intake Card -->
+        <div class="lg:col-span-5 bento-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="micro-label text-muted">SYSTEM 1 • INTAKE</span>
+              <h2 class="text-lg font-extrabold heading-tight mt-0.5">Add Teams Assignment</h2>
+            </div>
+            <button id="btn-smart-parse" type="button" class="btn-secondary px-3 py-1.5 text-xs">Smart Parse</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="in-subject" class="micro-label text-muted block mb-1">Subject</label>
+              <select id="in-subject" class="field-input px-3 py-2.5 text-xs font-semibold">
+                <option value="Mathematics">Mathematics</option>
+                <option value="Economics">Economics</option>
+                <option value="Psychology">Psychology</option>
+                <option value="Financial Services">Financial Services</option>
+                <option value="Religious Education">Religious Education</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div>
+              <label for="in-due" class="micro-label text-muted block mb-1">Due Date</label>
+              <input id="in-due" type="date" class="field-input px-3 py-2.5 text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label for="in-title" class="micro-label text-muted block mb-1">Heading / Title</label>
+            <input id="in-title" type="text" placeholder="e.g., Working Memory Model 16-Mark Essay" class="field-input px-3.5 py-2.5 text-xs" />
+          </div>
+
+          <div>
+            <label for="in-body" class="micro-label text-muted block mb-1">Body / Instructions</label>
+            <textarea id="in-body" rows="4" placeholder="Paste instructions from Microsoft Teams or your automation email..." class="field-input px-3.5 py-2.5 text-xs resize-none"></textarea>
+          </div>
+
+          <!-- Multi-PDF Drop / Tap Zone -->
+          <div id="pdf-dropzone" class="rounded-2xl border border-dashed border-hairline bento-tile p-3.5 text-center">
+            <label class="cursor-pointer block text-xs text-muted">
+              <span class="font-bold text-ink underline">Tap or drop PDF(s)</span> (in-browser text extraction)
+              <input id="in-pdfs" type="file" accept=".pdf,application/pdf" multiple class="hidden" />
+            </label>
+            <div id="pending-pdfs" class="mt-2 flex flex-wrap gap-1.5 justify-center"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="btn-copy-copilot" type="button" class="btn-secondary py-2.5 px-3 text-xs">Copy Copilot Prompt</button>
+            <button id="btn-add-assignment" type="button" class="btn-primary py-2.5 px-3 text-xs">Add & Auto-Schedule</button>
+          </div>
+        </div>
+
+        <!-- Active Assignments Queue -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <span class="micro-label text-muted">AUTO-SCHEDULED QUEUE</span>
+              <h3 class="text-lg font-extrabold heading-tight">Active Assignments</h3>
+            </div>
+            <span id="tasks-active-pill" class="px-3 py-1 rounded-full text-[11px] font-bold bento-card">0 ACTIVE</span>
+          </div>
+          <div id="assignments-container" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: STUDY (SYSTEM 2 — 45M TIMER & DYNAMIC REVISION PRIORITISER)  -->
+    <!-- =================================================================== -->
+    <section id="panel-study" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Interactive 45-Minute Focus Timer -->
+        <div class="lg:col-span-5 bento-card p-6 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="micro-label text-muted">SYSTEM 2 • FREE-PERIOD FOCUS</span>
+              <h2 class="text-lg font-extrabold heading-tight mt-0.5">45-Minute Focus Timer</h2>
+            </div>
+            <span id="timer-phase-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold bento-tile">5M RECALL</span>
+          </div>
+
+          <div class="bento-tile p-5 text-center space-y-4">
+            <div class="flex justify-center gap-1.5">
+              <button type="button" data-timer-min="45" class="timer-mode-btn btn-primary px-3.5 py-1 text-xs">45m Standard</button>
+              <button type="button" data-timer-min="10" class="timer-mode-btn btn-secondary px-3.5 py-1 text-xs">10m Low-Energy</button>
+            </div>
+            <div id="study-timer-display" class="text-5xl font-extrabold tracking-tight tabular-nums">45:00</div>
+            <p id="study-timer-guide" class="text-[11px] text-muted">5m setup/recall → 25m active recall/Qs → 10m marking → 5m next-step note</p>
+            <div class="flex justify-center gap-2">
+              <button id="btn-timer-start" type="button" class="btn-primary px-6 py-2.5 text-xs">Start</button>
+              <button id="btn-timer-reset" type="button" class="btn-secondary px-5 py-2.5 text-xs">Reset</button>
+            </div>
+          </div>
+
+          <!-- #1 Recommended Revision Topic Right Now -->
+          <div class="bento-tile p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="micro-label text-muted">#1 RECOMMENDED RIGHT NOW</span>
+              <span id="study-top-tag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bento-card">ROTATION</span>
+            </div>
+            <div id="study-top-subject" class="text-base font-extrabold heading-tight">Mathematics</div>
+            <div id="study-top-topic" class="text-xs text-muted">Add your topics below to activate dynamic priority switching.</div>
+            <button id="btn-copy-rev-copilot" type="button" class="btn-secondary w-full py-2 text-xs mt-1">Copy Copilot Revision Prompt</button>
+          </div>
+        </div>
+
+        <!-- Subject & Topic Tracker -->
+        <div class="lg:col-span-7 bento-card p-6 space-y-4">
+          <div>
+            <span class="micro-label text-muted">DYNAMIC PRIORITY ENGINE</span>
+            <h2 class="text-lg font-extrabold heading-tight mt-0.5">Subject & Topic Tracker</h2>
+            <p class="text-xs text-muted mt-0.5">Starts fresh for Maths, Economics & Psychology. Upcoming tests or assignments automatically bump to #1.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="topic-sub" class="field-input px-3 py-2.5 text-xs font-semibold">
+              <option value="Mathematics">Mathematics</option>
+              <option value="Economics">Economics</option>
+              <option value="Psychology">Psychology</option>
+              <option value="Financial Services">Financial Services</option>
+              <option value="Religious Education">Religious Education</option>
+            </select>
+            <select id="topic-priority" class="field-input px-3 py-2.5 text-xs font-semibold">
+              <option value="normal">Normal</option>
+              <option value="spaced">Spaced Review</option>
+              <option value="weak">Weak Topic</option>
+              <option value="test">Test / Deadline Soon</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="topic-text" type="text" placeholder="Topic & next concrete starter (e.g., Chain Rule — 10 Qs)" class="sm:col-span-7 field-input px-3.5 py-2.5 text-xs" />
+            <input id="topic-date" type="date" class="sm:col-span-3 field-input px-3 py-2.5 text-xs" title="Optional Test Date" />
+            <button id="btn-add-topic" type="button" class="sm:col-span-2 btn-primary py-2.5 px-3 text-xs">Add</button>
+          </div>
+
+          <div id="topics-container" class="space-y-2 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- 10 Weekly 45-Minute Free-Period Slots -->
+      <div class="bento-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="micro-label text-muted">45M FOCUS + 5M TRANSITION BUFFER</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">Weekly 6th Form Study Free Periods</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full text-[10px] font-bold bento-tile">AUTO-ROTATED</span>
+        </div>
+        <div id="free-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: ROUTINE & GYM (ALL HEADINGS COLLAPSIBLE & FUNCTIONAL)        -->
+    <!-- =================================================================== -->
+    <section id="panel-routine" class="tab-panel hidden space-y-4">
+
+      <!-- Expand All / Collapse All Bar -->
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <span class="micro-label text-muted">MASTER SCHEDULE & TRAINING</span>
+          <h2 class="text-lg font-extrabold heading-tight">Routine & Gym</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-expand-all" type="button" class="btn-secondary px-3 py-1.5 text-[11px]">Expand All</button>
+          <button id="btn-collapse-all" type="button" class="btn-secondary px-3 py-1.5 text-[11px]">Collapse All</button>
+        </div>
+      </div>
+
+      <!-- ACCORDION 1: Routine Controls & Flexibility -->
+      <div class="bento-card accordion-card overflow-hidden" data-acc-id="controls" data-open="true">
+        <button type="button" class="accordion-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left" aria-expanded="true">
+          <div>
+            <span class="micro-label text-muted">FLEXIBILITY ENGINE</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">Routine Controls & Flexibility</h3>
+          </div>
+          <svg class="accordion-chevron w-5 h-5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="accordion-body px-5 sm:px-6 pb-5 pt-1 border-t border-hairline space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+            <div class="bento-tile p-3.5 space-y-1.5">
+              <label for="sel-wed-rugby" class="micro-label text-muted block">WEDNESDAY RUGBY INTENSITY</label>
+              <select id="sel-wed-rugby" class="field-input px-3 py-2 text-xs font-semibold">
+                <option value="light">None / Light (Gym B On)</option>
+                <option value="moderate">Moderate (Skip Gym B)</option>
+                <option value="heavy">Heavy (Skip Gym B, Econ → Sat)</option>
+              </select>
+            </div>
+            <div class="bento-tile p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="micro-label text-muted">FRIDAY / SATURDAY SWAP</div>
+                <div class="text-xs font-semibold mt-0.5">Move Gym C & Psych to Sat</div>
+              </div>
+              <button id="btn-fri-swap" type="button" class="btn-secondary px-4 py-2 text-xs shrink-0">Off</button>
+            </div>
+            <div class="bento-tile p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="micro-label text-muted">LOW-ENERGY MODE</div>
+                <div class="text-xs font-semibold mt-0.5">Minimum viable day</div>
+              </div>
+              <button id="btn-le-routine" type="button" class="btn-secondary px-4 py-2 text-xs shrink-0">Off</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 2: Rugby-Safe A/B/C Gym Split -->
+      <div class="bento-card accordion-card overflow-hidden" data-acc-id="gym" data-open="true">
+        <button type="button" class="accordion-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left" aria-expanded="true">
+          <div>
+            <span class="micro-label text-muted">AESTHETICS #1 • STRENGTH #2 • RUGBY-SAFE</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">Rugby-Safe A/B/C Gym Split</h3>
+          </div>
+          <svg class="accordion-chevron w-5 h-5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="accordion-body px-5 sm:px-6 pb-5 pt-3 border-t border-hairline space-y-4">
+          <div id="gym-split-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 3: School Timetable (Mon–Fri) -->
+      <div class="bento-card accordion-card overflow-hidden" data-acc-id="timetable" data-open="false">
+        <button type="button" class="accordion-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left" aria-expanded="false">
+          <div>
+            <span class="micro-label text-muted">MON–FRI • 50M PERIODS + 45M FREE-PERIOD STUDY</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">School Timetable</h3>
+          </div>
+          <svg class="accordion-chevron w-5 h-5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="accordion-body px-5 sm:px-6 pb-5 pt-3 border-t border-hairline space-y-3">
+          <!-- Mobile Day Selector Pills -->
+          <div id="mobile-day-pills" class="flex md:hidden gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="mobile-day-view" class="md:hidden space-y-1.5"></div>
+          <!-- Desktop Full Table -->
+          <div id="desktop-timetable-grid" class="hidden md:grid grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 4: Weekly Evening, Rugby & Social Flow -->
+      <div class="bento-card accordion-card overflow-hidden" data-acc-id="evening" data-open="false">
+        <button type="button" class="accordion-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left" aria-expanded="false">
+          <div>
+            <span class="micro-label text-muted">MON–SUN • ANCHORS: 6:15 WAKE • 8:45 WIND-DOWN • 9:00 SKINCARE • 9:30 SLEEP</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">Weekly Evening, Rugby & Social Flow</h3>
+          </div>
+          <svg class="accordion-chevron w-5 h-5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="accordion-body px-5 sm:px-6 pb-5 pt-3 border-t border-hairline space-y-3">
+          <div id="weekly-flow-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 5: ADHD Checklists & Recovery Rules -->
+      <div class="bento-card accordion-card overflow-hidden" data-acc-id="checklists" data-open="false">
+        <button type="button" class="accordion-trigger w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left" aria-expanded="false">
+          <div>
+            <span class="micro-label text-muted">MORNING • EVENING • SUNDAY RESET • RECOVERY</span>
+            <h3 class="text-base font-extrabold heading-tight mt-0.5">ADHD Checklists & Recovery Rules</h3>
+          </div>
+          <svg class="accordion-chevron w-5 h-5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="accordion-body px-5 sm:px-6 pb-5 pt-3 border-t border-hairline space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="micro-label text-muted">MORNING (6:15–7:15)</span>
+                <button type="button" data-reset-list="morningList" class="text-[11px] underline text-muted">Reset</button>
+              </div>
+              <div id="morning-checklist" class="space-y-1.5"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="micro-label text-muted">EVENING (8:45–9:30)</span>
+                <button type="button" data-reset-list="eveningList" class="text-[11px] underline text-muted">Reset</button>
+              </div>
+              <div id="evening-checklist" class="space-y-1.5"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="micro-label text-muted">20-MIN SUNDAY RESET</span>
+                <button type="button" data-reset-list="sundayReset" class="text-[11px] underline text-muted">Reset</button>
+              </div>
+              <div id="sunday-checklist" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="bento-tile p-4 space-y-1.5 text-xs">
+            <span class="micro-label text-muted block">MISSED-SESSION RECOVERY & LOW-ENERGY RULES</span>
+            <p><strong>• Never double up:</strong> Missed weekday study moves to Saturday. Missed Tuesday Gym A moves to Friday if free.</p>
+            <p><strong>• Heavy Wednesday Rugby:</strong> Skip Gym B automatically; Economics shifts to Saturday.</p>
+            <p><strong>• Low-Energy Day:</strong> 10 min of questions, 2 sets of top 3 gym compounds (if recovered), skincare, and 9:30 PM sleep.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Glassmorphic Monochrome 4-Tab Pill Navigation -->
+  <nav class="floating-nav-wrap" aria-label="Main Navigation">
+    <div class="floating-nav max-w-md mx-auto p-1.5 grid grid-cols-4 gap-1">
+      <button type="button" data-nav-tab="today" class="nav-item py-2.5 text-xs text-center">Today</button>
+      <button type="button" data-nav-tab="tasks" class="nav-item py-2.5 text-xs text-center">Tasks</button>
+      <button type="button" data-nav-tab="study" class="nav-item py-2.5 text-xs text-center">Study</button>
+      <button type="button" data-nav-tab="routine" class="nav-item py-2.5 text-xs text-center">Routine & Gym</button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- CLOUD SYNC, OUTLOOK PKCE & BACKUP MODAL                               -->
+  <!-- ===================================================================== -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bento-card max-w-xl w-full max-h-[86vh] overflow-y-auto no-scrollbar p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <div>
+          <span class="micro-label text-muted">STREAMLINED CLOUD ENGINE</span>
+          <h2 class="text-lg font-extrabold heading-tight">Sync & Automation</h2>
+        </div>
+        <button id="btn-close-sync" type="button" class="btn-secondary w-8 h-8 flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <!-- 1. Firebase Firestore Real-Time Sync -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="micro-label">1. REAL-TIME CROSS-DEVICE SYNC</span>
+          <span id="modal-fb-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bento-tile">LOCAL</span>
+        </div>
+        <p class="text-xs text-muted">
+          Use the same <strong>Sync Room Passcode</strong> on your iPhone and laptop to sync tasks, topics, gym logs, theme, and checklists in real time.
+        </p>
+        <div class="flex gap-2">
+          <input id="in-room-code" type="text" placeholder="e.g., streamlined-2026" class="field-input flex-1 px-3.5 py-2 text-xs font-mono font-semibold" />
+          <button id="btn-join-room" type="button" class="btn-primary px-4 py-2 text-xs shrink-0">Join Room</button>
+        </div>
+
+        <details class="bento-tile p-3.5 text-xs">
+          <summary class="font-semibold cursor-pointer">Hosting on GitHub Pages? Paste Firebase Config JSON</summary>
+          <p class="text-muted mt-1.5 mb-2">
+            Paste your free Firebase Web Config JSON (Spark tier with Anonymous Auth + Firestore enabled):
+          </p>
+          <textarea id="in-custom-fb" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="field-input p-2.5 text-[11px] font-mono"></textarea>
+          <button id="btn-save-fb-config" type="button" class="btn-primary mt-2 px-4 py-1.5 text-xs">Connect Firebase</button>
+        </details>
+      </div>
+
+      <!-- 2. Outlook OAuth 2.0 PKCE (Zero-Dependency) -->
+      <div class="pt-4 border-t border-hairline space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="micro-label">2. OUTLOOK AUTO-DETECT (PKCE)</span>
+          <span id="modal-outlook-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bento-tile">DISCONNECTED</span>
+        </div>
+        <p class="text-xs text-muted">
+          Pre-wired Entra Client ID. If school IT requires admin consent for <code>Mail.Read</code>, route Power Automate <em>Send an email (V2)</em> to a personal <code>@outlook.com</code> address and sign in with that account.
+        </p>
+        <input id="in-entra-id" type="text" value="850c551e-1821-4d9b-8981-f14d070ca202" class="field-input px-3 py-2 text-xs font-mono" />
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-outlook-popup" type="button" class="btn-primary px-4 py-2 text-xs">Connect (Popup)</button>
+          <button id="btn-outlook-redirect" type="button" class="btn-secondary px-4 py-2 text-xs">Connect (Redirect)</button>
+          <button id="btn-outlook-check" type="button" class="btn-secondary px-4 py-2 text-xs">Check Now</button>
+        </div>
+      </div>
+
+      <!-- 3. 24/7 Power Automate -> Firestore REST API -->
+      <div class="pt-4 border-t border-hairline space-y-2.5">
+        <span class="micro-label">3. 24/7 BACKGROUND SYNC (POWER AUTOMATE → FIRESTORE)</span>
+        <div class="bento-tile p-3 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">Firestore REST URL</span>
+            <button id="btn-copy-pa-url" type="button" class="underline font-semibold">Copy</button>
+          </div>
+          <code id="pa-rest-url" class="block break-all text-muted font-mono"></code>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-bold">HTTP JSON Body</span>
+            <button id="btn-copy-pa-json" type="button" class="underline font-semibold">Copy</button>
+          </div>
+          <pre id="pa-rest-json" class="overflow-x-auto text-muted font-mono text-[10px]"></pre>
+        </div>
+      </div>
+
+      <!-- 4. Offline JSON Backup & Full Week .ics -->
+      <div class="pt-4 border-t border-hairline flex flex-wrap gap-2">
+        <button id="btn-export-json" type="button" class="btn-secondary px-4 py-2 text-xs">Export JSON</button>
+        <label class="btn-secondary px-4 py-2 text-xs cursor-pointer">
+          Import JSON
+          <input id="in-import-json" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btn-export-ics-modal" type="button" class="btn-primary px-4 py-2 text-xs ml-auto">Export Week .ics</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STREAMLINED APPLICATION SCRIPT (FIREBASE v11 + ZERO-BUG DELEGATION)   -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------------------
+    // 1. DYNAMIC 180x180 PNG APPLE-TOUCH-ICON GENERATOR (FOR IPHONE HOME SCREEN)
+    // -----------------------------------------------------------------------
+    function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        // White rounded square background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 180, 180);
+        // Minimalist filled black 4-point geometric star
+        ctx.fillStyle = '#0D0D0D';
+        ctx.strokeStyle = '#0D0D0D';
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(90, 28);
+        ctx.lineTo(107, 73);
+        ctx.lineTo(152, 90);
+        ctx.lineTo(107, 107);
+        ctx.lineTo(90, 152);
+        ctx.lineTo(73, 107);
+        ctx.lineTo(28, 90);
+        ctx.lineTo(73, 73);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.getElementById('apple-touch-icon-link');
+        if (link) link.href = pngUrl;
+      } catch (e) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. STATIC TIMETABLE & RUGBY-SAFE A/B/C GYM SPLIT
+    // -----------------------------------------------------------------------
+    const SCHOOL_TIMETABLE = {
+      Monday: [
+        { time: '08:25–08:35', title: 'AM Reg', type: 'reg' },
+        { time: '08:35–09:25', title: 'S1: Economics', type: 'class' },
+        { time: '09:25–10:15', title: 'S2: 6th Form Study (45m Rev)', type: 'free', slotId: 'Mon-S2' },
+        { time: '10:15–11:05', title: 'S3: 6th Form Study (45m Rev)', type: 'free', slotId: 'Mon-S3' },
+        { time: '11:05–11:25', title: 'Break', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology', type: 'class' },
+        { time: '12:15–13:05', title: 'S5: Financial Services', type: 'class' },
+        { time: '13:05–14:05', title: 'Lunch', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Maths', type: 'class' },
+        { time: '14:55–15:45', title: 'S7: Maths', type: 'class' },
+        { time: '15:45–16:45', title: 'SEC', type: 'class' }
+      ],
+      Tuesday: [
+        { time: '08:25–08:35', title: 'AM Reg', type: 'reg' },
+        { time: '08:35–09:25', title: 'S1: Psychology', type: 'class' },
+        { time: '09:25–10:15', title: 'S2: Psychology', type: 'class' },
+        { time: '10:15–11:05', title: 'S3: Tutor', type: 'class' },
+        { time: '11:05–11:25', title: 'Break', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: 6th Form Study (45m Rev)', type: 'free', slotId: 'Tue-S4' },
+        { time: '12:15–13:05', title: 'S5: Maths', type: 'class' },
+        { time: '13:05–14:05', title: 'Lunch', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: 6th Form Study (45m Rev)', type: 'free', slotId: 'Tue-S6' },
+        { time: '14:55–15:45', title: 'S7: Economics', type: 'class' },
+        { time: '15:45–16:45', title: 'SEC', type: 'class' }
+      ],
+      Wednesday: [
+        { time: '08:25–08:35', title: 'AM Reg', type: 'reg' },
+        { time: '08:35–09:25', title: 'S1: Economics', type: 'class' },
+        { time: '09:25–10:15', title: 'S2: Economics', type: 'class' },
+        { time: '10:15–11:05', title: 'S3: 6th Form Study (45m Rev)', type: 'free', slotId: 'Wed-S3' },
+        { time: '11:05–11:25', title: 'Break', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology', type: 'class' },
+        { time: '12:15–13:05', title: 'S5: Maths', type: 'class' },
+        { time: '13:05–14:05', title: 'Lunch', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Games', type: 'sport' },
+        { time: '14:55–15:45', title: 'S7: Games', type: 'sport' },
+        { time: '15:45–16:45', title: 'SEC', type: 'class' }
+      ],
+      Thursday: [
+        { time: '08:25–08:35', title: 'AM Reg', type: 'reg' },
+        { time: '08:35–09:25', title: 'S1: 6th Form Study (45m Rev)', type: 'free', slotId: 'Thu-S1' },
+        { time: '09:25–10:15', title: 'S2: Religious Education', type: 'class' },
+        { time: '10:15–11:05', title: 'S3: Psychology', type: 'class' },
+        { time: '11:05–11:25', title: 'Break', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Financial Services', type: 'class' },
+        { time: '12:15–13:05', title: 'S5: Economics', type: 'class' },
+        { time: '13:05–14:05', title: 'Lunch', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Maths', type: 'class' },
+        { time: '14:55–15:45', title: 'S7: 6th Form Study (45m Rev)', type: 'free', slotId: 'Thu-S7' },
+        { time: '15:45–16:45', title: 'SEC', type: 'class' }
+      ],
+      Friday: [
+        { time: '08:25–08:35', title: 'AM Reg', type: 'reg' },
+        { time: '08:35–09:25', title: 'S1: Maths', type: 'class' },
+        { time: '09:25–10:15', title: 'S2: 6th Form Study (45m Rev)', type: 'free', slotId: 'Fri-S2' },
+        { time: '10:15–11:05', title: 'S3: Tutor', type: 'class' },
+        { time: '11:05–11:25', title: 'Break', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology', type: 'class' },
+        { time: '12:15–13:05', title: 'S5: Economics', type: 'class' },
+        { time: '13:05–14:05', title: 'Lunch', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: 6th Form Study (45m Rev)', type: 'free', slotId: 'Fri-S6' },
+        { time: '14:55–15:45', title: 'S7: 6th Form Study (45m Rev)', type: 'free', slotId: 'Fri-S7' },
+        { time: '15:45–16:45', title: 'SEC', type: 'class' }
+      ]
+    };
+
+    const FREE_SLOTS = [
+      { id: 'Mon-S2', day: 'Monday', period: 'S2', time: '09:25–10:15' },
+      { id: 'Mon-S3', day: 'Monday', period: 'S3', time: '10:15–11:05' },
+      { id: 'Tue-S4', day: 'Tuesday', period: 'S4', time: '11:25–12:15' },
+      { id: 'Tue-S6', day: 'Tuesday', period: 'S6', time: '14:05–14:55' },
+      { id: 'Wed-S3', day: 'Wednesday', period: 'S3', time: '10:15–11:05' },
+      { id: 'Thu-S1', day: 'Thursday', period: 'S1', time: '08:35–09:25' },
+      { id: 'Thu-S7', day: 'Thursday', period: 'S7', time: '14:55–15:45' },
+      { id: 'Fri-S2', day: 'Friday', period: 'S2', time: '09:25–10:15' },
+      { id: 'Fri-S6', day: 'Friday', period: 'S6', time: '14:05–14:55' },
+      { id: 'Fri-S7', day: 'Friday', period: 'S7', time: '14:55–15:45' }
+    ];
+
+    const GYM_TEMPLATES = {
+      A: {
+        id: 'A',
+        name: 'Gym A — Lower & Compound Strength',
+        schedule: 'Tuesday • 6:00–7:15 PM',
+        note: '5 full days before Sunday match for maximum leg recovery.',
+        exercises: [
+          { id: 'a1', name: 'Back Squat / Hack Squat', sets: '3×6–8', compound: true },
+          { id: 'a2', name: 'Romanian Deadlift', sets: '3×8–10', compound: true },
+          { id: 'a3', name: 'Bench Press', sets: '3×6–8', compound: true },
+          { id: 'a4', name: 'Weighted Pull-Ups / Lat Pulldown', sets: '3×8–10', compound: false },
+          { id: 'a5', name: 'Hanging Leg Raises / Cable Crunch', sets: '3×10–15', compound: false }
+        ]
+      },
+      B: {
+        id: 'B',
+        name: 'Gym B — Upper Hypertrophy',
+        schedule: 'Wednesday • 6:00–7:15 PM (Conditional)',
+        note: 'Only if Wed rugby is None/Light. Auto-skipped if Moderate/Heavy.',
+        exercises: [
+          { id: 'b1', name: 'Incline DB Press', sets: '3×8–10', compound: true },
+          { id: 'b2', name: 'Seated Cable Row', sets: '3×8–12', compound: true },
+          { id: 'b3', name: 'DB Shoulder Press', sets: '3×8–10', compound: true },
+          { id: 'b4', name: 'Lateral Raises', sets: '3×12–15', compound: false },
+          { id: 'b5', name: 'Incline DB Curls', sets: '3×10–12', compound: false },
+          { id: 'b6', name: 'Overhead Triceps Extension', sets: '3×10–12', compound: false }
+        ]
+      },
+      C: {
+        id: 'C',
+        name: 'Gym C — Upper Aesthetics & Shoulder Health',
+        schedule: 'Friday 6:00 PM (or Sat 1:15 PM)',
+        note: 'Zero heavy leg fatigue before Sunday match.',
+        exercises: [
+          { id: 'c1', name: 'Machine Chest Press / Dips', sets: '3×8–10', compound: true },
+          { id: 'c2', name: 'Chest-Supported Row', sets: '3×8–12', compound: true },
+          { id: 'c3', name: 'Lateral Raises', sets: '3×12–15', compound: true },
+          { id: 'c4', name: 'Face Pulls / Rear Delt Fly', sets: '3×12–15', compound: false },
+          { id: 'c5', name: 'Superset: Hammer Curls + Pushdowns', sets: '3×10–12', compound: false },
+          { id: 'c6', name: 'Optional Light Leg Curl & Calves', sets: '2×12–15', compound: false }
+        ]
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. STATE MANAGEMENT (LOCALSTORAGE FALLBACK + FIRESTORE REAL-TIME SYNC)
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'streamlined_state_v1';
+    const THEME_KEY = 'streamlined_theme';
+    const DEFAULT_ENTRA_ID = '850c551e-1821-4d9b-8981-f14d070ca202';
+
+    function createDefaultState() {
+      return {
+        activeTab: 'today',
+        theme: 'light',
+        roomCode: 'streamlined-main',
+        lowEnergyMode: false,
+        wedRugbyIntensity: 'light',
+        friSatSwapped: false,
+        mobileDay: 'Monday',
+        accordions: { controls: true, gym: true, timetable: false, evening: false, checklists: false },
+        assignments: [],
+        topics: [],
+        gymLogs: {},
+        todayChecklist: [
+          { id: 'tc1', text: 'Morning essentials (6:15 wake, hygiene, breakfast, bag)', done: false },
+          { id: 'tc2', text: 'Complete today’s main study / assignment task', done: false },
+          { id: 'tc3', text: '8:45 PM Evening prep (bag, clothes, kit)', done: false },
+          { id: 'tc4', text: '9:00–9:20 PM Skincare routine', done: false },
+          { id: 'tc5', text: '9:30 PM Lights out', done: false }
+        ],
+        morningList: [
+          { id: 'm1', text: '6:15 AM Out of bed (no scrolling)', done: false },
+          { id: 'm2', text: 'Wash face & brush teeth', done: false },
+          { id: 'm3', text: 'Get dressed (clothes prepped night before)', done: false },
+          { id: 'm4', text: 'Filling breakfast & water', done: false },
+          { id: 'm5', text: '7:15 AM Grab bag & leave', done: false }
+        ],
+        eveningList: [
+          { id: 'e1', text: '8:45 PM Stop productive tasks', done: false },
+          { id: 'e2', text: 'Pack school bag & lay out tomorrow’s clothes', done: false },
+          { id: 'e3', text: '9:00–9:20 PM Skincare routine', done: false },
+          { id: 'e4', text: '9:30 PM Phone away & lights out', done: false }
+        ],
+        sundayReset: [
+          { id: 'sr1', text: 'Check Teams deadlines & upcoming tests', done: false },
+          { id: 'sr2', text: 'Update Study topics & priority tags', done: false },
+          { id: 'sr3', text: 'Pack Monday school bag & clothes', done: false },
+          { id: 'sr4', text: 'Wash & organise gym + rugby kit', done: false },
+          { id: 'sr5', text: 'Pick Monday’s first 5-minute starter task', done: false }
+        ],
+        updatedAt: Date.now()
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createDefaultState(),
+          ...parsed,
+          accordions: { ...createDefaultState().accordions, ...(parsed.accordions || {}) }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadLocalState();
+    let pendingPdfs = [];
+    let timerSeconds = 45 * 60;
+    let timerTotal = 45 * 60;
+    let timerHandle = null;
+
+    // Firebase refs
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'streamlined-os';
+    let fbDb = null;
+    let fbAuth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let writeDebounce = null;
+    let activeProjectId = 'YOUR_FIREBASE_PROJECT_ID';
+
+    // Outlook PKCE refs
+    let outlookToken = '';
+    let seenOutlookIds = new Set();
+
+    // -----------------------------------------------------------------------
+    // 4. THEME ENGINE (LIGHT / DARK + iOS STATUS BAR THEME-COLOR)
+    // -----------------------------------------------------------------------
+    function applyTheme(themeName, persist = true) {
+      const isDark = themeName === 'dark';
+      state.theme = isDark ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0B0B0C' : '#EAEAEA');
+
+      document.getElementById('icon-sun')?.classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon')?.classList.toggle('hidden', isDark);
+
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, state.theme); } catch (e) {}
+        saveState();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. PERSISTENCE & FIREBASE FIRESTORE CLOUD SYNC
+    // -----------------------------------------------------------------------
+    function setSyncBadge(status, label) {
+      const txt = document.getElementById('sync-status-label');
+      const dot = document.getElementById('sync-status-dot');
+      const modalBadge = document.getElementById('modal-fb-badge');
+      if (txt) txt.textContent = label;
+      if (modalBadge) modalBadge.textContent = status.toUpperCase();
+      if (dot) {
+        dot.style.opacity = status === 'synced' ? '1' : status === 'syncing' ? '0.7' : '0.35';
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (fbDb && currentUser) {
+        setSyncBadge('syncing', 'Saving');
+        clearTimeout(writeDebounce);
+        writeDebounce = setTimeout(pushStateToCloud, 350);
+      }
+    }
+
+    function sanitizeRoomId(code) {
+      return (code || 'streamlined-main').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'streamlined-main';
+    }
+
+    async function initFirebase(configObj) {
+      try {
+        if (!configObj || !configObj.apiKey) {
+          setSyncBadge('local', 'Sync');
+          updatePowerAutomateGuide();
+          return;
+        }
+        activeProjectId = configObj.projectId || 'YOUR_FIREBASE_PROJECT_ID';
+        const app = initializeApp(configObj, 'streamlined-' + Date.now());
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+        setSyncBadge('syncing', 'Syncing');
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(fbAuth);
+          currentUser = cred.user;
+        }
+
+        subscribeToRoom(state.roomCode);
+        updatePowerAutomateGuide();
+      } catch (err) {
+        console.warn('Firebase init fallback to local:', err);
+        setSyncBadge('local', 'Sync');
+      }
+    }
+
+    function subscribeToRoom(roomCode) {
+      if (!fbDb || !currentUser) return;
+      if (unsubscribeRoom) {
+        try { unsubscribeRoom(); } catch (e) {}
+      }
+      const cleanRoom = sanitizeRoomId(roomCode);
+      state.roomCode = cleanRoom;
+      const roomInput = document.getElementById('in-room-code');
+      if (roomInput) roomInput.value = cleanRoom;
+
+      const roomRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'streamlined_rooms', cleanRoom);
+      unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snap) => {
+          if (snap.exists()) {
+            const remote = snap.data();
+            if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+              state = {
+                ...createDefaultState(),
+                ...remote,
+                roomCode: cleanRoom,
+                accordions: { ...createDefaultState().accordions, ...(remote.accordions || {}) }
+              };
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              applyTheme(state.theme || 'light', false);
+              renderAll();
+            }
+          } else {
+            pushStateToCloud();
+          }
+          setSyncBadge('synced', 'Synced');
+        },
+        (error) => {
+          console.warn('Firestore snapshot error:', error);
+          setSyncBadge('local', 'Sync');
+        }
+      );
+      updatePowerAutomateGuide();
+    }
+
+    async function pushStateToCloud() {
+      if (!fbDb || !currentUser) return;
+      try {
+        const cleanRoom = sanitizeRoomId(state.roomCode);
+        const roomRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'streamlined_rooms', cleanRoom);
+        // Strip heavy PDF binary/dataUrl blobs before writing to Firestore
+        const safePayload = {
+          ...state,
+          assignments: state.assignments.map(a => ({
+            ...a,
+            pdfs: (a.pdfs || []).map(p => ({ name: p.name, sizeKB: p.sizeKB, extractedText: (p.extractedText || '').slice(0, 400) }))
+          }))
+        };
+        await setDoc(roomRef, safePayload, { merge: true });
+        setSyncBadge('synced', 'Synced');
+      } catch (err) {
+        console.warn('Cloud save failed:', err);
+        setSyncBadge('local', 'Offline');
+      }
+    }
+
+    function updatePowerAutomateGuide() {
+      const cleanRoom = sanitizeRoomId(state.roomCode);
+      const urlEl = document.getElementById('pa-rest-url');
+      const jsonEl = document.getElementById('pa-rest-json');
+      if (urlEl) urlEl.textContent = `https://firestore.googleapis.com/v1/projects/${activeProjectId}/databases/(default)/documents/artifacts/${appId}/public/data/streamlined_inbox`;
+      if (jsonEl) {
+        jsonEl.textContent = JSON.stringify({
+          fields: {
+            room: { stringValue: cleanRoom },
+            title: { stringValue: "@{triggerOutputs()?['body/subject']}" },
+            body: { stringValue: "@{triggerOutputs()?['body/body/content']}" },
+            createdAt: { integerValue: String(Date.now()) }
+          }
+        }, null, 2);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. HELPERS: ESCAPE, TOASTS, CLIPBOARD, DATES
+    // -----------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, msg = '') {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto rounded-2xl px-4 py-3 shadow-xl border border-hairline';
+      el.style.background = 'var(--hero-bg)';
+      el.style.color = 'var(--hero-text)';
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold">${escapeHtml(title)}</div>
+            ${msg ? `<p class="text-[11px] opacity-75 mt-0.5">${escapeHtml(msg)}</p>` : ''}
+          </div>
+          <button type="button" class="text-xs opacity-60 hover:opacity-100">✕</button>
+        </div>`;
+      el.querySelector('button')?.addEventListener('click', () => el.remove());
+      stack.appendChild(el);
+      setTimeout(() => { if (el.isConnected) el.remove(); }, 4200);
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      } catch (e) {}
+    }
+
+    function getFutureISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getTodayName() {
+      return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()];
+    }
+
+    function inferSubject(text) {
+      const l = (text || '').toLowerCase();
+      if (l.includes('psych') || l.includes('memory') || l.includes('ao3')) return 'Psychology';
+      if (l.includes('econ') || l.includes('inflation') || l.includes('ad/as') || l.includes('gdp')) return 'Economics';
+      if (l.includes('math') || l.includes('differentiation') || l.includes('integrat') || l.includes('trig')) return 'Mathematics';
+      if (l.includes('financ') || l.includes('credit')) return 'Financial Services';
+      if (l.includes('religion') || l.includes('ethics')) return 'Religious Education';
+      return 'Mathematics';
+    }
+
+    function detectDueDate(text) {
+      const m = (text || '').match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      return m ? m[1] : getFutureISO(3);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. SYSTEM 1: ASSIGNMENTS, PDF.JS EXTRACTION & OUTLOOK .ICS
+    // -----------------------------------------------------------------------
+    function findBestSlot() {
+      const used = new Set(state.assignments.filter(a => !a.done).map(a => a.slotId));
+      const slot = FREE_SLOTS.find(s => !used.has(s.id)) || FREE_SLOTS[0];
+      return {
+        slotId: slot.id,
+        day: slot.day,
+        time: slot.time,
+        label: `${slot.day} ${slot.period} (${slot.time} • 45m Free Period)`
+      };
+    }
+
+    function ingestAssignment({ title, body, subject, due, pdfs = [] }) {
+      const combined = `${title} ${body}`;
+      const finalSub = subject || inferSubject(combined);
+      const finalDue = due || detectDueDate(combined);
+      const isTest = /\b(test|exam|assessment|mock|quiz)\b/i.test(combined);
+      const slot = findBestSlot();
+
+      const summary = isTest
+        ? `Upcoming ${finalSub} assessment on "${title}". Prioritise active recall first, then timed questions.`
+        : `Complete the ${finalSub} task "${title}" in short focused blocks before ${finalDue}.`;
+
+      const starter = `Open "${title}" and write the first 3 bullet points or sub-questions (5 minutes only).`;
+      const steps = (isTest
+        ? [
+            `5m: Recall key formulas/theories for "${title}"`,
+            '15m: Closed-book active recall brain dump',
+            '20m: Timed exam-style questions',
+            '5m: Mark mistakes & note weak areas'
+          ]
+        : [
+            '5m: Read instructions & outline sections',
+            '15m: Draft first half of answers',
+            '15m: Complete remaining questions',
+            '5m: Final check & submit on Teams'
+          ]).map((text, idx) => ({ id: `st_${Date.now()}_${idx}`, text, done: false }));
+
+      state.assignments.unshift({
+        id: 'asg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        subject: finalSub,
+        title,
+        body,
+        due: finalDue,
+        summary,
+        starter,
+        steps,
+        pdfs,
+        slotId: slot.slotId,
+        day: slot.day,
+        time: slot.time,
+        slotLabel: slot.label,
+        done: false
+      });
+
+      // Automatically bump priority in System 2
+      state.topics.unshift({
+        id: 'top_' + Date.now(),
+        subject: finalSub,
+        text: `${isTest ? 'TEST: ' : ''}${title}`,
+        priority: isTest ? 'test' : 'weak',
+        testDate: finalDue
+      });
+
+      saveState();
+      renderAll();
+      showToast('Auto-Scheduled', `"${title}" slotted into ${slot.label}.`);
+    }
+
+    async function extractPdfTextSafe(uint8) {
+      const cdns = [
+        { lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js' },
+        { lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js' }
+      ];
+      try {
+        if (!window.pdfjsLib) {
+          for (const c of cdns) {
+            const loaded = await new Promise((res) => {
+              const s = document.createElement('script');
+              s.src = c.lib;
+              s.onload = () => res(true);
+              s.onerror = () => res(false);
+              document.head.appendChild(s);
+            });
+            if (loaded && window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = c.worker;
+              break;
+            }
+          }
+        }
+        if (!window.pdfjsLib) return '';
+        const pdf = await window.pdfjsLib.getDocument({ data: uint8 }).promise;
+        let out = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 4); i++) {
+          const page = await pdf.getPage(i);
+          const tc = await page.getTextContent();
+          out += tc.items.map(it => it.str).join(' ') + '\n';
+        }
+        return out.trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. SYSTEM 2: 45M FREE-PERIOD PRIORITY ENGINE & MASTER DAY BUILDER
+    // -----------------------------------------------------------------------
+    function computeFreePeriodPlan() {
+      const scored = state.topics.map((t, idx) => {
+        let score = 10 - idx * 0.1;
+        let tag = 'NORMAL';
+        if (t.priority === 'test') { score += 100; tag = t.testDate ? `TEST ${t.testDate}` : 'TEST SOON'; }
+        else if (t.priority === 'weak') { score += 60; tag = 'WEAK TOPIC'; }
+        else if (t.priority === 'spaced') { score += 30; tag = 'SPACED REVIEW'; }
+        return { ...t, score, tag };
+      }).sort((a, b) => b.score - a.score);
+
+      const defaults = ['Mathematics', 'Economics', 'Psychology'];
+      return FREE_SLOTS.map((slot, i) => {
+        const asg = state.assignments.find(a => !a.done && a.slotId === slot.id);
+        if (asg) return { ...slot, subject: asg.subject, topic: asg.title, tag: 'TEAMS TASK' };
+        if (scored.length > 0) {
+          const pick = (scored[0].priority === 'test' && i % 2 === 0) ? scored[0] : scored[i % scored.length];
+          return { ...slot, subject: pick.subject, topic: pick.text, tag: pick.tag };
+        }
+        return { ...slot, subject: defaults[i % defaults.length], topic: 'Review last lesson / add topic in Study', tag: 'ROTATION' };
+      });
+    }
+
+    function buildEveningFlow(day) {
+      if (day === 'Monday') {
+        return [
+          { time: '17:30–19:00', title: 'Online Tutoring (At Home — No Gym)' },
+          { time: '19:00–20:45', title: 'Dinner, Decompress & Free Time' }
+        ];
+      }
+      if (day === 'Tuesday') {
+        return [
+          { time: '18:00–19:15', title: 'Gym A — Lower & Compound Strength' },
+          { time: '19:50–20:40', title: 'Maths 50m Block (25m / 5m / 20m)' }
+        ];
+      }
+      if (day === 'Wednesday') {
+        if (state.wedRugbyIntensity === 'heavy') {
+          return [
+            { time: '18:00–19:15', title: 'Heavy Rugby (Skip Gym B)' },
+            { time: '19:50–20:40', title: 'Recovery (Economics moves to Sat)' }
+          ];
+        }
+        if (state.wedRugbyIntensity === 'moderate') {
+          return [
+            { time: '18:00–19:15', title: 'Moderate Rugby (Skip Gym B)' },
+            { time: '19:50–20:40', title: 'Economics 50m Block (if energy)' }
+          ];
+        }
+        return [
+          { time: '18:00–19:15', title: 'Gym B — Upper Hypertrophy' },
+          { time: '19:50–20:40', title: 'Economics 50m Block' }
+        ];
+      }
+      if (day === 'Thursday') {
+        return [
+          { time: '18:30–20:00', title: 'Rugby Training (No Gym, No Study)' },
+          { time: '20:00–20:45', title: 'Travel Home, Shower & Recovery' }
+        ];
+      }
+      if (day === 'Friday') {
+        return [
+          { time: '18:00–19:00', title: state.friSatSwapped ? 'Social Plans (Gym C → Saturday)' : 'Gym C — Upper Aesthetics / Psych' },
+          { time: '19:00–20:45', title: 'Dinner & Flexible Social Evening' }
+        ];
+      }
+      if (day === 'Saturday') {
+        return [
+          { time: '09:30–11:45', title: state.wedRugbyIntensity === 'heavy' ? 'Maths + Economics (Moved from Wed)' : 'Maths & Economics Study Blocks' },
+          { time: '13:15–14:15', title: state.friSatSwapped ? 'Gym C — Upper Aesthetics (Swapped)' : 'Optional Gym C (if Fri missed)' },
+          { time: '15:00–15:50', title: 'Psychology Revision & Catch-Up' }
+        ];
+      }
+      return [
+        { time: '~10:30–12:00', title: 'Rugby Match & Return (~12:00 PM)' },
+        { time: '12:00–14:00', title: 'Shower, Recovery Meal & Rest' },
+        { time: '19:30–19:50', title: '20-Minute Sunday Weekly Reset' }
+      ];
+    }
+
+    function getCurrentAnchorForToday() {
+      const today = getTodayName();
+      const blocks = [
+        { time: '06:15–07:15', title: 'Morning Routine & Leave for School' },
+        ...(SCHOOL_TIMETABLE[today] || []).map(p => ({ time: p.time, title: p.title })),
+        ...buildEveningFlow(today),
+        { time: '20:45–21:00', title: 'Wind-Down & Prep Tomorrow’s Bag' },
+        { time: '21:00–21:20', title: 'Skincare Routine (Before Bed)' },
+        { time: '21:30', title: 'Lights Out (8h 45m Sleep Target)' }
+      ];
+      const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+      let current = blocks[0];
+      for (const b of blocks) {
+        const m = b.time.match(/(\d{2}):(\d{2})/);
+        if (m && (Number(m[1]) * 60 + Number(m[2])) <= nowM) current = b;
+      }
+      return current;
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. ZERO-DEPENDENCY OUTLOOK OAUTH 2.0 PKCE ENGINE (POPUP + REDIRECT)
+    // -----------------------------------------------------------------------
+    async function startOutlookPKCE(mode = 'popup') {
+      try {
+        if (window.location.protocol === 'file:' || window.location.protocol === 'blob:') {
+          showToast('HTTPS Required', 'Host on GitHub Pages (https://) to use Outlook OAuth.');
+          return;
+        }
+        const clientId = (document.getElementById('in-entra-id')?.value || DEFAULT_ENTRA_ID).trim();
+        const arr = new Uint8Array(32);
+        crypto.getRandomValues(arr);
+        const verifier = btoa(String.fromCharCode(...arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+        const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const redirectUri = window.location.origin + window.location.pathname;
+        sessionStorage.setItem('streamlined_pkce', JSON.stringify({ verifier, clientId, redirectUri }));
+
+        const params = new URLSearchParams({
+          client_id: clientId,
+          response_type: 'code',
+          redirect_uri: redirectUri,
+          scope: 'openid profile User.Read Mail.Read',
+          code_challenge: challenge,
+          code_challenge_method: 'S256',
+          prompt: 'select_account'
+        });
+        const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`;
+
+        if (mode === 'redirect') {
+          window.location.assign(authUrl);
+          return;
+        }
+        const pop = window.open(authUrl, 'streamlined_outlook', 'width=500,height=650');
+        if (!pop) {
+          showToast('Popup Blocked', 'Allow popups or use Connect (Redirect).');
+        }
+      } catch (err) {
+        showToast('Outlook Error', err.message);
+      }
+    }
+
+    async function handleOutlookRedirectReturn() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const errDesc = params.get('error_description');
+        if (errDesc) {
+          history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+          showToast('Microsoft Sign-In', errDesc.slice(0, 120));
+          return;
+        }
+        if (!code) return;
+        const saved = JSON.parse(sessionStorage.getItem('streamlined_pkce') || 'null');
+        history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+        if (!saved?.verifier) return;
+
+        const body = new URLSearchParams({
+          client_id: saved.clientId,
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: saved.redirectUri,
+          code_verifier: saved.verifier,
+          scope: 'openid profile User.Read Mail.Read'
+        });
+        const res = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        });
+        const data = await res.json();
+        if (res.ok && data.access_token) {
+          outlookToken = data.access_token;
+          updateOutlookStatusUI(true);
+          showToast('Outlook Connected', 'Scanning inbox for Teams automation emails...');
+          await checkOutlookInbox(false);
+        }
+      } catch (e) {}
+    }
+
+    function updateOutlookStatusUI(connected) {
+      const mb = document.getElementById('modal-outlook-badge');
+      const ts = document.getElementById('tasks-outlook-status');
+      const td = document.getElementById('tasks-outlook-dot');
+      if (mb) mb.textContent = connected ? 'CONNECTED' : 'DISCONNECTED';
+      if (ts) ts.textContent = connected ? 'Connected • Auto-detect active' : 'Disconnected • Entra ID pre-wired';
+      if (td) td.style.opacity = connected ? '1' : '0.3';
+    }
+
+    async function checkOutlookInbox(silent = false) {
+      if (!outlookToken) {
+        if (!silent) showToast('Not Connected', 'Open Sync or click Connect Outlook first.');
+        return;
+      }
+      try {
+        const res = await fetch('https://graph.microsoft.com/v1.0/me/messages?$top=10&$orderby=receivedDateTime desc&$select=id,subject,bodyPreview,hasAttachments', {
+          headers: { Authorization: `Bearer ${outlookToken}` }
+        });
+        const data = await res.json();
+        let added = 0;
+        for (const m of (data.value || [])) {
+          if (seenOutlookIds.has(m.id)) continue;
+          const text = `${m.subject || ''} ${m.bodyPreview || ''}`.toLowerCase();
+          if (text.includes('teams') || text.includes('assignment') || text.includes('homework')) {
+            seenOutlookIds.add(m.id);
+            ingestAssignment({ title: m.subject || 'Teams Assignment', body: m.bodyPreview || '' });
+            added++;
+          }
+        }
+        if (!silent && added === 0) showToast('Inbox Checked', 'No new Teams assignments found.');
+      } catch (e) {
+        if (!silent) showToast('Check Failed', 'Could not reach Microsoft Graph.');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. EXPORTS (.ICS & .JSON)
+    // -----------------------------------------------------------------------
+    function downloadBlob(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function nextDateForDay(dayName) {
+      const map = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
+      const d = new Date();
+      d.setDate(d.getDate() + ((map[dayName] - d.getDay() + 7) % 7));
+      return d;
+    }
+
+    function toIcsUtc(dateObj, hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const d = new Date(dateObj);
+      d.setHours(h, m, 0, 0);
+      return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    }
+
+    function exportAssignmentICS(id) {
+      const a = state.assignments.find(x => x.id === id);
+      if (!a) return;
+      const dt = nextDateForDay(a.day || 'Monday');
+      const [s, e] = (a.time || '09:25–10:15').split('–');
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Streamlined//EN', 'BEGIN:VEVENT',
+        `UID:${a.id}@streamlined`,
+        `DTSTAMP:${toIcsUtc(new Date(), '08:00')}`,
+        `DTSTART:${toIcsUtc(dt, s)}`,
+        `DTEND:${toIcsUtc(dt, e || '10:15')}`,
+        `SUMMARY:[${a.subject}] ${a.title}`,
+        `DESCRIPTION:${a.summary}\\nStarter: ${a.starter}`,
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      downloadBlob(`Streamlined_${a.subject}.ics`, ics, 'text/calendar;charset=utf-8');
+      showToast('Outlook .ics Ready', 'Open the file to add to Outlook Calendar.');
+    }
+
+    function exportWeekICS() {
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const events = [];
+      days.forEach(d => {
+        const dt = nextDateForDay(d);
+        const list = [...(SCHOOL_TIMETABLE[d] || []), ...buildEveningFlow(d)];
+        list.forEach((b, i) => {
+          const m = b.time.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
+          if (!m) return;
+          events.push([
+            'BEGIN:VEVENT', `UID:wk-${d}-${i}@streamlined`,
+            `DTSTAMP:${toIcsUtc(new Date(), '08:00')}`,
+            `DTSTART:${toIcsUtc(dt, m[1])}`, `DTEND:${toIcsUtc(dt, m[2])}`,
+            `SUMMARY:${b.title}`, 'END:VEVENT'
+          ].join('\r\n'));
+        });
+      });
+      downloadBlob('Streamlined_Week.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Streamlined//EN', ...events, 'END:VCALENDAR'].join('\r\n'), 'text/calendar;charset=utf-8');
+      showToast('Full Week .ics Exported', 'Import into Outlook Calendar.');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. RENDERERS
+    // -----------------------------------------------------------------------
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabId}`)?.classList.remove('hidden');
+      document.querySelectorAll('[data-nav-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.navTab === tabId);
+      });
+      saveState();
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('study-timer-display');
+      if (el) el.textContent = `${m}:${s}`;
+
+      const phaseEl = document.getElementById('timer-phase-pill');
+      if (phaseEl && timerTotal === 45 * 60) {
+        const elapsed = (45 * 60 - timerSeconds) / 60;
+        phaseEl.textContent = elapsed < 5 ? '5M RECALL' : elapsed < 30 ? '25M ACTIVE Qs' : elapsed < 40 ? '10M MARKING' : '5M NEXT STEP';
+      } else if (phaseEl) {
+        phaseEl.textContent = '10M MINIMUM';
+      }
+    }
+
+    function renderChecklist(containerId, listKey) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = (state[listKey] || []).map(item => `
+        <label class="flex items-center gap-3 bento-tile px-3.5 py-2.5 cursor-pointer text-xs">
+          <input type="checkbox" class="mono-check" data-check-list="${listKey}" data-check-id="${item.id}" ${item.done ? 'checked' : ''} />
+          <span class="${item.done ? 'line-through text-muted' : 'font-medium'}">${escapeHtml(item.text)}</span>
+        </label>`).join('');
+    }
+
+    function renderAccordions() {
+      document.querySelectorAll('.accordion-card').forEach(card => {
+        const id = card.dataset.accId;
+        const isOpen = !!state.accordions[id];
+        card.setAttribute('data-open', isOpen ? 'true' : 'false');
+        card.querySelector('.accordion-trigger')?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
+    function renderAll() {
+      // Low-Energy Mode indicators
+      document.getElementById('low-energy-banner')?.classList.toggle('hidden', !state.lowEnergyMode);
+      const leLabel = document.getElementById('le-hero-label');
+      if (leLabel) leLabel.textContent = state.lowEnergyMode ? 'Low-Energy: ON' : 'Low-Energy Mode';
+      const leRoutineBtn = document.getElementById('btn-le-routine');
+      if (leRoutineBtn) {
+        leRoutineBtn.textContent = state.lowEnergyMode ? 'ON' : 'Off';
+        leRoutineBtn.className = state.lowEnergyMode ? 'btn-primary px-4 py-2 text-xs shrink-0' : 'btn-secondary px-4 py-2 text-xs shrink-0';
+      }
+
+      // TAB 1: TODAY
+      const todayName = getTodayName();
+      const dateStr = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+      const anchor = getCurrentAnchorForToday();
+      document.getElementById('today-date-label').textContent = dateStr.toUpperCase();
+      document.getElementById('today-day-short').textContent = todayName.slice(0, 3).toUpperCase();
+      document.getElementById('today-hero-time').textContent = anchor.time;
+      document.getElementById('today-hero-title').textContent = anchor.title;
+      document.getElementById('today-hero-sub').textContent = state.lowEnergyMode
+        ? 'Low-Energy Mode active: 10 minutes or just the essentials.'
+        : 'Stay on this block. Wind-down begins at 8:45 PM.';
+
+      // Next Assignment Summary
+      const activeAsgs = state.assignments.filter(a => !a.done);
+      document.getElementById('today-asg-badge').textContent = `${activeAsgs.length} ACTIVE`;
+      document.getElementById('tasks-active-pill').textContent = `${activeAsgs.length} ACTIVE`;
+      const nextAsgBody = document.getElementById('today-next-asg-body');
+      if (activeAsgs.length === 0) {
+        nextAsgBody.innerHTML = `<p class="text-xs text-muted">No active Teams assignments. Clean slate.</p>`;
+      } else {
+        const a = activeAsgs[0];
+        nextAsgBody.innerHTML = `
+          <div class="text-sm font-extrabold heading-tight">${escapeHtml(a.title)}</div>
+          <div class="text-[11px] text-muted">${escapeHtml(a.subject)} • Due <strong>${escapeHtml(a.due)}</strong></div>
+          <div class="bento-tile p-2.5 text-[11px]"><strong>5m Starter:</strong> ${escapeHtml(a.starter)}</div>
+          <button type="button" data-asg-done="${a.id}" class="btn-primary w-full py-2 text-xs">Mark Done</button>`;
+      }
+
+      // Next 45m Pick
+      const plan = computeFreePeriodPlan();
+      document.getElementById('today-rev-subject').textContent = plan[0].subject;
+      document.getElementById('today-rev-topic').textContent = plan[0].topic;
+      document.getElementById('today-rev-badge').textContent = plan[0].tag;
+      document.getElementById('study-top-subject').textContent = plan[0].subject;
+      document.getElementById('study-top-topic').textContent = plan[0].topic;
+      document.getElementById('study-top-tag').textContent = plan[0].tag;
+
+      // Today's Evening & Training
+      document.getElementById('today-evening-list').innerHTML = buildEveningFlow(todayName).map(b => `
+        <div class="bento-tile px-3 py-2 text-xs">
+          <div class="font-mono text-[10px] text-muted">${escapeHtml(b.time)}</div>
+          <div class="font-semibold">${escapeHtml(b.title)}</div>
+        </div>`).join('');
+
+      renderChecklist('today-checklist-list', 'todayChecklist');
+
+      // TAB 2: TASKS
+      const asgContainer = document.getElementById('assignments-container');
+      asgContainer.innerHTML = state.assignments.length === 0
+        ? `<div class="bento-card p-8 text-center text-xs text-muted">No assignments yet. Add one on the left or connect Outlook Auto-Detect.</div>`
+        : state.assignments.map(a => `
+          <div class="bento-card p-5 space-y-3 ${a.done ? 'opacity-50' : ''}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bento-tile">${escapeHtml(a.subject)}</span>
+                  <span class="text-xs text-muted">Due <strong>${escapeHtml(a.due)}</strong></span>
+                </div>
+                <h4 class="font-extrabold text-base heading-tight mt-1.5 ${a.done ? 'line-through' : ''}">${escapeHtml(a.title)}</h4>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-asg-ics="${a.id}" class="btn-secondary px-3 py-1 text-[11px]">Export .ics</button>
+                <button type="button" data-asg-done="${a.id}" class="btn-primary px-3 py-1 text-[11px]">${a.done ? 'Undo' : 'Done'}</button>
+                <button type="button" data-asg-del="${a.id}" class="px-2 py-1 text-xs text-muted hover:text-ink">✕</button>
+              </div>
+            </div>
+            <div class="bento-tile px-3 py-2 text-xs"><strong>Scheduled:</strong> ${escapeHtml(a.slotLabel)}</div>
+            <p class="text-xs text-muted">${escapeHtml(a.summary)}</p>
+            <div class="space-y-1.5 pt-1">
+              ${(a.steps || []).map((st, idx) => {
+                const stObj = typeof st === 'string' ? { id: String(idx), text: st, done: false } : st;
+                return `
+                  <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+                    <input type="checkbox" class="mono-check" data-asg-step-id="${a.id}" data-step-idx="${idx}" ${stObj.done ? 'checked' : ''} />
+                    <span class="${stObj.done ? 'line-through text-muted' : ''}">${escapeHtml(stObj.text)}</span>
+                  </label>`;
+              }).join('')}
+            </div>
+            ${(a.pdfs && a.pdfs.length) ? `<div class="flex flex-wrap gap-1.5 pt-1">${a.pdfs.map(p => `<span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bento-tile">PDF: ${escapeHtml(p.name)} (${p.sizeKB}KB)</span>`).join('')}</div>` : ''}
+          </div>`).join('');
+
+      // TAB 3: STUDY
+      document.getElementById('topics-container').innerHTML = state.topics.length === 0
+        ? `<p class="text-xs text-muted italic">Starting fresh. Add your next concrete topic for Maths, Economics, or Psychology.</p>`
+        : state.topics.map(t => `
+          <div class="bento-tile px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <strong class="font-bold">${escapeHtml(t.subject)}:</strong>
+              <span class="text-muted">${escapeHtml(t.text)}</span>
+              ${t.testDate ? `<span class="ml-1 font-bold">(${escapeHtml(t.testDate)})</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-topic-cycle="${t.id}" class="${t.priority === 'test' ? 'btn-primary' : 'btn-secondary'} px-2.5 py-0.5 text-[10px]">
+                ${t.priority === 'test' ? 'TEST' : t.priority === 'weak' ? 'WEAK' : t.priority === 'spaced' ? 'SPACED' : 'NORMAL'}
+              </button>
+              <button type="button" data-topic-del="${t.id}" class="text-muted hover:text-ink px-1">✕</button>
+            </div>
+          </div>`).join('');
+
+      document.getElementById('free-slots-grid').innerHTML = plan.map(s => `
+        <div class="bento-tile p-3.5 space-y-1">
+          <div class="flex justify-between text-[10px] font-bold text-muted">
+            <span>${s.day.slice(0, 3).toUpperCase()} ${s.period}</span>
+            <span>${s.time}</span>
+          </div>
+          <div class="text-sm font-extrabold heading-tight">${escapeHtml(s.subject)}</div>
+          <div class="text-[11px] text-muted truncate">${escapeHtml(s.topic)}</div>
+        </div>`).join('');
+
+      // TAB 4: ROUTINE & GYM
+      document.getElementById('sel-wed-rugby').value = state.wedRugbyIntensity;
+      const swapBtn = document.getElementById('btn-fri-swap');
+      swapBtn.textContent = state.friSatSwapped ? 'ON' : 'Off';
+      swapBtn.className = state.friSatSwapped ? 'btn-primary px-4 py-2 text-xs shrink-0' : 'btn-secondary px-4 py-2 text-xs shrink-0';
+
+      // Gym A/B/C Split
+      document.getElementById('gym-split-grid').innerHTML = ['A', 'B', 'C'].map(key => {
+        const g = GYM_TEMPLATES[key];
+        const isSkipped = key === 'B' && state.wedRugbyIntensity !== 'light';
+        const sched = key === 'C'
+          ? (state.friSatSwapped ? 'Saturday • 1:15–2:15 PM (Swapped)' : 'Friday • 6:00–7:00 PM')
+          : g.schedule;
+        const exList = state.lowEnergyMode ? g.exercises.filter(e => e.compound) : g.exercises;
+
+        return `
+          <div class="bento-tile p-4 space-y-3 ${isSkipped ? 'opacity-50' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="micro-label text-muted">${escapeHtml(sched)}</span>
+                <h4 class="text-sm font-extrabold heading-tight mt-0.5">${escapeHtml(g.name)}</h4>
+              </div>
+              ${isSkipped ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bento-card">SKIPPED</span>` : ''}
+            </div>
+            <p class="text-[11px] text-muted">${isSkipped ? 'Auto-skipped due to Moderate/Heavy Wednesday Rugby.' : escapeHtml(g.note)}</p>
+            <div class="space-y-2">
+              ${exList.map(ex => {
+                const logObj = state.gymLogs[ex.id] || { done: false, log: '' };
+                const setsTxt = state.lowEnergyMode ? '2 sets (Low-Energy)' : ex.sets;
+                return `
+                  <div class="bento-card p-2.5 flex items-center gap-2 text-xs">
+                    <input type="checkbox" class="mono-check" data-gym-check="${ex.id}" ${logObj.done ? 'checked' : ''} />
+                    <div class="flex-1 min-w-0">
+                      <div class="font-semibold truncate ${logObj.done ? 'line-through text-muted' : ''}">${escapeHtml(ex.name)}</div>
+                      <div class="text-[10px] text-muted">${escapeHtml(setsTxt)}</div>
+                    </div>
+                    <input type="text" data-gym-log="${ex.id}" value="${escapeHtml(logObj.log)}" placeholder="kg×reps" class="field-input w-20 px-2 py-1 text-[11px] font-mono text-center" />
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      // School Timetable (Mobile Day Pills + Desktop 5-Column Grid)
+      const days5 = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+      document.getElementById('mobile-day-pills').innerHTML = days5.map(d => `
+        <button type="button" data-mob-day="${d}" class="${state.mobileDay === d ? 'btn-primary' : 'btn-secondary'} px-3.5 py-1.5 text-xs shrink-0">${d.slice(0, 3)}</button>`).join('');
+
+      document.getElementById('mobile-day-view').innerHTML = (SCHOOL_TIMETABLE[state.mobileDay] || []).map(p => `
+        <div class="bento-tile px-3.5 py-2.5 flex justify-between items-center text-xs ${p.type === 'free' ? 'font-bold' : 'text-muted'}">
+          <span>${escapeHtml(p.title)}</span>
+          <span class="font-mono text-[11px]">${p.time}</span>
+        </div>`).join('');
+
+      document.getElementById('desktop-timetable-grid').innerHTML = days5.map(day => `
+        <div class="bento-tile p-3.5 space-y-1.5">
+          <div class="micro-label pb-1.5 border-b border-hairline">${day}</div>
+          ${SCHOOL_TIMETABLE[day].map(p => `
+            <div class="text-[11px] flex justify-between gap-2 ${p.type === 'free' ? 'font-bold text-ink' : 'text-muted'}">
+              <span class="truncate">${escapeHtml(p.title)}</span>
+              <span class="font-mono text-[10px] shrink-0">${p.time.split('–')[0]}</span>
+            </div>`).join('')}
+        </div>`).join('');
+
+      // Weekly Evening Flow
+      document.getElementById('weekly-flow-grid').innerHTML = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => `
+        <div class="bento-tile p-3.5 space-y-2">
+          <div class="micro-label pb-1 border-b border-hairline">${day}</div>
+          ${buildEveningFlow(day).map(b => `
+            <div class="text-xs">
+              <div class="font-mono text-[10px] text-muted">${escapeHtml(b.time)}</div>
+              <div class="font-semibold">${escapeHtml(b.title)}</div>
+            </div>`).join('')}
+        </div>`).join('');
+
+      renderChecklist('morning-checklist', 'morningList');
+      renderChecklist('evening-checklist', 'eveningList');
+      renderChecklist('sunday-checklist', 'sundayReset');
+      renderAccordions();
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. EVENT DELEGATION & INITIALISATION
+    // -----------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', async () => {
+      generateAppleTouchIcon();
+
+      // Hydrate theme
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY) || state.theme || 'light';
+        applyTheme(savedTheme, false);
+      } catch (e) { applyTheme('light', false); }
+
+      document.getElementById('in-due').value = getFutureISO(3);
+      document.getElementById('in-room-code').value = state.roomCode;
+
+      // Theme Toggle
+      document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+      });
+
+      // Navigation Tabs
+      document.querySelectorAll('[data-nav-tab], [data-jump-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.navTab || btn.dataset.jumpTab));
+      });
+
+      // Low-Energy Mode Toggles
+      const toggleLE = () => { state.lowEnergyMode = !state.lowEnergyMode; saveState(); renderAll(); };
+      document.getElementById('btn-low-energy-hero')?.addEventListener('click', toggleLE);
+      document.getElementById('btn-le-routine')?.addEventListener('click', toggleLE);
+      document.getElementById('btn-exit-le')?.addEventListener('click', toggleLE);
+
+      // Sync Modal
+      const modal = document.getElementById('sync-modal');
+      const openSync = () => { updatePowerAutomateGuide(); modal?.classList.remove('hidden'); };
+      document.getElementById('btn-open-sync')?.addEventListener('click', openSync);
+      document.getElementById('btn-tasks-open-outlook')?.addEventListener('click', openSync);
+      document.getElementById('btn-close-sync')?.addEventListener('click', () => modal?.classList.add('hidden'));
+      modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      // Cloud Room & Custom Firebase
+      document.getElementById('btn-join-room')?.addEventListener('click', () => {
+        const code = document.getElementById('in-room-code')?.value.trim();
+        if (!code) return;
+        state.roomCode = sanitizeRoomId(code);
+        saveState();
+        subscribeToRoom(state.roomCode);
+        showToast('Sync Room Updated', `Joined "${state.roomCode}".`);
+      });
+
+      document.getElementById('btn-save-fb-config')?.addEventListener('click', () => {
+        try {
+          const cfg = JSON.parse(document.getElementById('in-custom-fb')?.value.trim() || '{}');
+          initFirebase(cfg);
+          showToast('Connecting Firebase', 'Syncing with your custom project...');
+        } catch (e) { showToast('Invalid JSON', 'Paste valid Firebase Web Config JSON.'); }
+      });
+
+      // Outlook PKCE
+      document.getElementById('btn-outlook-popup')?.addEventListener('click', () => startOutlookPKCE('popup'));
+      document.getElementById('btn-outlook-redirect')?.addEventListener('click', () => startOutlookPKCE('redirect'));
+      document.getElementById('btn-outlook-check')?.addEventListener('click', () => checkOutlookInbox(false));
+      document.getElementById('btn-tasks-check-outlook')?.addEventListener('click', () => checkOutlookInbox(false));
+
+      // Copy Power Automate REST
+      document.getElementById('btn-copy-pa-url')?.addEventListener('click', () => {
+        copyToClipboard(document.getElementById('pa-rest-url')?.textContent || '');
+        showToast('Copied', 'Firestore REST URL copied.');
+      });
+      document.getElementById('btn-copy-pa-json')?.addEventListener('click', () => {
+        copyToClipboard(document.getElementById('pa-rest-json')?.textContent || '');
+        showToast('Copied', 'Power Automate JSON body copied.');
+      });
+
+      // Collapsible Accordions (Routine & Gym)
+      document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const card = trigger.closest('.accordion-card');
+          if (!card) return;
+          const id = card.dataset.accId;
+          state.accordions[id] = !state.accordions[id];
+          saveState();
+          renderAccordions();
+        });
+      });
+
+      document.getElementById('btn-expand-all')?.addEventListener('click', () => {
+        Object.keys(state.accordions).forEach(k => state.accordions[k] = true);
+        saveState(); renderAccordions();
+      });
+      document.getElementById('btn-collapse-all')?.addEventListener('click', () => {
+        Object.keys(state.accordions).forEach(k => state.accordions[k] = false);
+        saveState(); renderAccordions();
+      });
+
+      // Timer Controls
+      document.querySelectorAll('.timer-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          clearInterval(timerHandle); timerHandle = null;
+          const mins = Number(btn.dataset.timerMin);
+          timerTotal = mins * 60; timerSeconds = timerTotal;
+          document.getElementById('btn-timer-start').textContent = 'Start';
+          document.querySelectorAll('.timer-mode-btn').forEach(b => {
+            b.className = b === btn ? 'timer-mode-btn btn-primary px-3.5 py-1 text-xs' : 'timer-mode-btn btn-secondary px-3.5 py-1 text-xs';
+          });
+          renderTimer();
+        });
+      });
+
+      document.getElementById('btn-timer-start')?.addEventListener('click', (e) => {
+        if (timerHandle) {
+          clearInterval(timerHandle); timerHandle = null;
+          e.target.textContent = 'Resume';
+          return;
+        }
+        e.target.textContent = 'Pause';
+        timerHandle = setInterval(() => {
+          if (timerSeconds <= 0) {
+            clearInterval(timerHandle); timerHandle = null;
+            e.target.textContent = 'Start';
+            showToast('Focus Complete', 'Great work. Take a 5-minute break.');
+            return;
+          }
+          timerSeconds--;
+          renderTimer();
+        }, 1000);
+      });
+
+      document.getElementById('btn-timer-reset')?.addEventListener('click', () => {
+        clearInterval(timerHandle); timerHandle = null;
+        timerSeconds = timerTotal;
+        document.getElementById('btn-timer-start').textContent = 'Start';
+        renderTimer();
+      });
+
+      // System 1: Intake
+      document.getElementById('btn-smart-parse')?.addEventListener('click', () => {
+        const titleEl = document.getElementById('in-title');
+        const bodyEl = document.getElementById('in-body');
+        const txt = `${titleEl.value}\n${bodyEl.value}`.trim();
+        if (!txt) return showToast('Empty', 'Paste Teams heading or instructions first.');
+        document.getElementById('in-subject').value = inferSubject(txt);
+        document.getElementById('in-due').value = detectDueDate(txt);
+        if (!titleEl.value.trim()) titleEl.value = bodyEl.value.trim().split('\n')[0].slice(0, 65);
+        showToast('Smart Parsed', 'Detected subject and due date.');
+      });
+
+      document.getElementById('in-pdfs')?.addEventListener('change', async (e) => {
+        for (const f of Array.from(e.target.files || [])) {
+          if (!f.name.toLowerCase().endsWith('.pdf')) continue;
+          const bytes = new Uint8Array(await f.arrayBuffer());
+          const extracted = await extractPdfTextSafe(bytes);
+          pendingPdfs.push({ name: f.name, sizeKB: Math.max(1, Math.round(f.size / 1024)), extractedText: extracted.slice(0, 600) });
+        }
+        e.target.value = '';
+        document.getElementById('pending-pdfs').innerHTML = pendingPdfs.map(p =>
+          `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bento-card">PDF: ${escapeHtml(p.name)}</span>`
+        ).join('');
+      });
+
+      document.getElementById('btn-copy-copilot')?.addEventListener('click', () => {
+        const sub = document.getElementById('in-subject').value;
+        const due = document.getElementById('in-due').value;
+        const title = document.getElementById('in-title').value.trim() || '[Title]';
+        const body = document.getElementById('in-body').value.trim() || '[Instructions]';
+        const pdfTxt = pendingPdfs.map(p => `PDF (${p.name}): ${p.extractedText || 'Attached'}`).join('\n');
+        copyToClipboard(`Turn this A-Level ${sub} assignment (Due: ${due}) into an ADHD-friendly plan:\n1. Plain-English Summary (2-3 sentences)\n2. 5-Minute Starter Action\n3. 4-5 Small Steps with time estimates\n\nHeading: ${title}\nBody: ${body}\n${pdfTxt}`);
+        showToast('Copilot Prompt Copied', 'Paste into Microsoft Copilot (free tier).');
+      });
+
+      document.getElementById('btn-add-assignment')?.addEventListener('click', () => {
+        const subject = document.getElementById('in-subject').value;
+        const due = document.getElementById('in-due').value || getFutureISO(3);
+        const title = document.getElementById('in-title').value.trim();
+        const body = document.getElementById('in-body').value.trim();
+        if (!title && !body) return showToast('Missing Info', 'Add a heading or paste instructions.');
+        ingestAssignment({ title: title || body.split('\n')[0].slice(0, 65), body, subject, due, pdfs: [...pendingPdfs] });
+        document.getElementById('in-title').value = '';
+        document.getElementById('in-body').value = '';
+        pendingPdfs = [];
+        document.getElementById('pending-pdfs').innerHTML = '';
+      });
+
+      // System 2: Topics & Copilot Revision Prompt
+      document.getElementById('btn-add-topic')?.addEventListener('click', () => {
+        const subject = document.getElementById('topic-sub').value;
+        const text = document.getElementById('topic-text').value.trim();
+        const priority = document.getElementById('topic-priority').value;
+        const testDate = document.getElementById('topic-date').value;
+        if (!text) return showToast('Enter Topic', 'Add a topic and concrete starter.');
+        state.topics.unshift({ id: 'top_' + Date.now(), subject, text, priority: testDate ? 'test' : priority, testDate });
+        document.getElementById('topic-text').value = '';
+        document.getElementById('topic-date').value = '';
+        saveState(); renderAll();
+      });
+
+      document.getElementById('btn-copy-rev-copilot')?.addEventListener('click', () => {
+        const list = state.topics.map(t => `- ${t.subject}: ${t.text} [${t.priority}${t.testDate ? ', ' + t.testDate : ''}]`).join('\n') || '- Mathematics / Economics / Psychology (starting fresh)';
+        copyToClipboard(`Act as my A-Level ADHD revision prioritiser. Give me a tight 45-minute free-period plan (5m recall, 25m active Qs, 10m marking, 5m next step) prioritising any upcoming tests/deadlines first:\n\n${list}`);
+        showToast('Revision Prompt Copied', 'Paste into Microsoft Copilot (free tier).');
+      });
+
+      // Routine Controls
+      document.getElementById('sel-wed-rugby')?.addEventListener('change', (e) => {
+        state.wedRugbyIntensity = e.target.value; saveState(); renderAll();
+      });
+      document.getElementById('btn-fri-swap')?.addEventListener('click', () => {
+        state.friSatSwapped = !state.friSatSwapped; saveState(); renderAll();
+      });
+      document.getElementById('btn-reset-today-check')?.addEventListener('click', () => {
+        state.todayChecklist.forEach(i => i.done = false); saveState(); renderAll();
+      });
+
+      // Exports & Imports
+      document.getElementById('btn-export-ics-modal')?.addEventListener('click', exportWeekICS);
+      document.getElementById('btn-export-json')?.addEventListener('click', () => {
+        downloadBlob('Streamlined_Backup.json', JSON.stringify(state, null, 2), 'application/json');
+        showToast('Backup Exported', 'Saved as JSON.');
+      });
+      document.getElementById('in-import-json')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            state = { ...createDefaultState(), ...JSON.parse(ev.target.result) };
+            saveState(); applyTheme(state.theme || 'light', false); renderAll();
+            showToast('Backup Restored', 'All data loaded.');
+          } catch (err) { showToast('Invalid File', 'Could not parse JSON.'); }
+        };
+        r.readAsText(file);
+      });
+
+      // Delegated Click & Change Handlers
+      document.body.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t.dataset.asgIcs) exportAssignmentICS(t.dataset.asgIcs);
+        if (t.dataset.asgDone) {
+          const a = state.assignments.find(x => x.id === t.dataset.asgDone);
+          if (a) { a.done = !a.done; saveState(); renderAll(); }
+        }
+        if (t.dataset.asgDel) {
+          state.assignments = state.assignments.filter(x => x.id !== t.dataset.asgDel);
+          saveState(); renderAll();
+        }
+        if (t.dataset.topicCycle) {
+          const tp = state.topics.find(x => x.id === t.dataset.topicCycle);
+          if (tp) {
+            const order = ['normal', 'spaced', 'weak', 'test'];
+            tp.priority = order[(order.indexOf(tp.priority) + 1) % order.length];
+            saveState(); renderAll();
+          }
+        }
+        if (t.dataset.topicDel) {
+          state.topics = state.topics.filter(x => x.id !== t.dataset.topicDel);
+          saveState(); renderAll();
+        }
+        if (t.dataset.mobDay) {
+          state.mobileDay = t.dataset.mobDay; saveState(); renderAll();
+        }
+        if (t.dataset.resetList && Array.isArray(state[t.dataset.resetList])) {
+          state[t.dataset.resetList].forEach(i => i.done = false);
+          saveState(); renderAll();
+        }
+      });
+
+      document.body.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.dataset.checkList && t.dataset.checkId) {
+          const item = state[t.dataset.checkList]?.find(x => x.id === t.dataset.checkId);
+          if (item) { item.done = t.checked; saveState(); renderAll(); }
+        }
+        if (t.dataset.asgStepId && t.dataset.stepIdx !== undefined) {
+          const a = state.assignments.find(x => x.id === t.dataset.asgStepId);
+          const idx = Number(t.dataset.stepIdx);
+          if (a && a.steps && a.steps[idx]) {
+            if (typeof a.steps[idx] === 'string') a.steps[idx] = { id: String(idx), text: a.steps[idx], done: t.checked };
+            else a.steps[idx].done = t.checked;
+            saveState(); renderAll();
+          }
+        }
+        if (t.dataset.gymCheck) {
+          const cur = state.gymLogs[t.dataset.gymCheck] || { done: false, log: '' };
+          state.gymLogs[t.dataset.gymCheck] = { ...cur, done: t.checked };
+          saveState(); renderAll();
+        }
+        if (t.dataset.gymLog) {
+          const cur = state.gymLogs[t.dataset.gymLog] || { done: false, log: '' };
+          state.gymLogs[t.dataset.gymLog] = { ...cur, log: t.value };
+          saveState();
+        }
+      });
+
+      // Wake Sync Listeners
+      const handleWake = () => {
+        if (document.visibilityState === 'visible' && fbDb && currentUser) subscribeToRoom(state.roomCode);
+        if (document.visibilityState === 'visible' && outlookToken) checkOutlookInbox(true);
+      };
+      document.addEventListener('visibilitychange', handleWake);
+      window.addEventListener('focus', handleWake);
+      window.addEventListener('online', handleWake);
+
+      // Initial Render
+      switchTab(state.activeTab || 'today');
+      renderTimer();
+      renderAll();
+
+      // Auto-init Firebase if environment provides __firebase_config
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { await initFirebase(JSON.parse(__firebase_config)); } catch (e) { setSyncBadge('local', 'Sync'); }
+      } else {
+        setSyncBadge('local', 'Sync');
+      }
+
+      await handleOutlookRedirectReturn();
+    });
+  </script>
+</body>
+</html>
