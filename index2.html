@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Student OS — ADHD, Teams & 45m Revision System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: {
+              900: '#0b0f17',
+              800: '#111827',
+              700: '#1e293b',
+              600: '#334155'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Calm focus scrollbars & smooth transitions */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-surface-900 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 md:pb-10">
+
+  <!-- Toast / Message Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-surface-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold shadow-lg shadow-indigo-600/20">
+          OS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight">Master Student OS</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              100% Free & Cloud-Ready
+            </span>
+          </div>
+          <p id="live-clock-bar" class="text-xs text-slate-500 dark:text-slate-400">Loading schedule...</p>
+        </div>
+      </div>
+
+      <!-- Quick Controls: Low-Energy Mode, Theme, Backup -->
+      <div class="flex items-center gap-2">
+        <button id="btn-low-energy" onclick="toggleLowEnergy()" class="px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-100 dark:bg-surface-800 border-slate-200 dark:border-slate-700 hover:border-amber-500/50" title="Switch to Minimum Viable Day (10-min tasks, zero guilt)">
+          <span id="low-energy-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span class="hidden sm:inline">Low-Energy Mode</span>
+          <span class="sm:hidden">Low Energy</span>
+        </button>
+
+        <button onclick="exportAllICS()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5 shadow-sm" title="Download weekly schedule & assignments as .ics for Outlook Calendar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="hidden md:inline">Sync Outlook (.ics)</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-surface-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-500" title="Toggle Dark/Light Theme">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden md:block border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-surface-900/70">
+      <div class="max-w-6xl mx-auto px-4 flex gap-2 py-2">
+        <button onclick="switchTab('digest')" data-tab="digest" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">1. Quick Digest (Today)</button>
+        <button onclick="switchTab('assignments')" data-tab="assignments" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">2. Teams Assignments (System 1)</button>
+        <button onclick="switchTab('revision')" data-tab="revision" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">3. 45m Revision Engine (System 2)</button>
+        <button onclick="switchTab('timetable')" data-tab="timetable" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition">4. Master Timetable & ADHD Controls</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- Low-Energy Mode Active Banner -->
+    <div id="low-energy-banner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span class="text-xl">🔋</span>
+        <div>
+          <h2 class="font-bold text-sm text-amber-700 dark:text-amber-300">Minimum Viable Day Active — Zero Guilt Mode</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+            Shrink today's goal: <strong>10 mins of questions</strong> (or 1 tiny starter step), light movement only if recovered, bag essentials, dinner, <strong>9:00 PM skincare</strong>, and <strong>9:30 PM sleep</strong>.
+          </p>
+        </div>
+      </div>
+      <button onclick="toggleLowEnergy()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-200 text-xs font-semibold shrink-0">
+        Return to Standard Mode
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: QUICK DIGEST (TODAY)                                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-digest" class="tab-panel space-y-6">
+      <!-- Top 3 Easy-to-Digest Action Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Next Up Right Now -->
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Right Now / Next Anchor</span>
+              <span id="digest-day-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">Monday</span>
+            </div>
+            <h2 id="digest-current-title" class="text-lg font-extrabold leading-snug">Loading current block...</h2>
+            <p id="digest-current-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Checking your school & evening anchors...</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Evening Anchor: <strong>8:45 PM Wind-down</strong></span>
+            <button onclick="switchTab('timetable')" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Full Day →</button>
+          </div>
+        </div>
+
+        <!-- Card 2: System 1 Urgent Assignment Starter -->
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">System 1 • Top Assignment</span>
+              <span id="digest-assign-count" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-300">0 Active</span>
+            </div>
+            <h2 id="digest-assign-title" class="text-lg font-extrabold leading-snug">No active assignments</h2>
+            <p id="digest-assign-starter" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 bg-slate-50 dark:bg-surface-900/70 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
+              Paste a Teams assignment in Tab 2 to auto-schedule it and get a 5-minute starter step.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs">
+            <span id="digest-assign-slot" class="text-slate-500 dark:text-slate-400">Slot: —</span>
+            <button onclick="switchTab('assignments')" class="text-rose-600 dark:text-rose-400 font-semibold hover:underline">+ Add Assignment →</button>
+          </div>
+        </div>
+
+        <!-- Card 3: System 2 45-Min Free-Period Revision Pick -->
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">System 2 • 45m Free-Period Pick</span>
+              <span id="digest-rev-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">Auto-Synced</span>
+            </div>
+            <h2 id="digest-rev-subject" class="text-lg font-extrabold leading-snug">Ready for Topics</h2>
+            <p id="digest-rev-topic" class="text-xs text-slate-600 dark:text-slate-300 mt-1">Add your current topics or an upcoming test in System 2 to auto-prioritise your 45m free periods.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs">
+            <span id="digest-next-free" class="text-slate-500 dark:text-slate-400">Next Free: Checking...</span>
+            <button onclick="switchTab('revision')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Start 45m Timer →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Step-by-Step Timeline & Daily Essentials Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Today's Timeline (2 cols) -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base">Today's Autonomous Flow</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Includes school periods, 45m free-period revision picks, scheduled assignments, and evening anchors.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="digest-day-select" class="text-xs text-slate-500 dark:text-slate-400">View Day:</label>
+              <select id="digest-day-select" onchange="renderDigest()" class="text-xs font-semibold rounded-xl px-2.5 py-1.5 bg-slate-100 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+          </div>
+          <div id="digest-timeline-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Daily ADHD Essentials & Weekly Progress (1 col) -->
+        <div class="space-y-6">
+          <!-- Daily 7-Point Checklist -->
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base">Daily Essentials (0/7)</h3>
+              <button onclick="resetDailyChecklist()" class="text-xs text-slate-400 hover:text-indigo-500">Reset</button>
+            </div>
+            <div id="daily-checklist-items" class="space-y-2 text-sm"></div>
+          </div>
+
+          <!-- Weekly Target Tracker -->
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-base">Weekly Control Centre</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tap + to log completed sessions</p>
+              </div>
+              <button onclick="resetWeeklyTracker()" class="text-xs text-slate-400 hover:text-indigo-500">New Week</button>
+            </div>
+            <div id="weekly-tracker-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: SYSTEM 1 — TEAMS ASSIGNMENTS & AUTO-SCHEDULER                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-assignments" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Paste Teams Assignment & AI Breakdown (5 cols) -->
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">System 1 Intake</span>
+              <h2 class="text-lg font-extrabold">Add Microsoft Teams Assignment</h2>
+            </div>
+            <button onclick="loadSampleAssignment()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-surface-700 hover:bg-indigo-500/10 hover:text-indigo-500 transition">
+              Load Example
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Copy any assignment from Teams on your phone or school laptop and paste it below. AI generates a summary, tiny steps, auto-slots it before your deadline, and updates System 2 revision priority.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Subject</label>
+              <select id="assign-subject" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="Psychology">Psychology</option>
+                <option value="Economics">Economics</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Financial Services">Financial Services</option>
+                <option value="Religious Education">Religious Education</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Due Date</label>
+              <input id="assign-due" type="date" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Type</label>
+              <select id="assign-type" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="Homework">Homework / Essay / Sheet</option>
+                <option value="Test">Upcoming Test / Assessment</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Est. Time Needed</label>
+              <select id="assign-duration" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="45">45 mins (1 Free Period)</option>
+                <option value="50">50 mins (1 Home Block)</option>
+                <option value="90">90 mins (2 Sessions)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">Assignment Title</label>
+            <input id="assign-title" type="text" placeholder="e.g., Memory 16-Mark Essay on Working Memory Model" class="w-full rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">Paste Teams Instructions / Rubric</label>
+            <textarea id="assign-raw" rows="4" placeholder="Paste full instructions from Microsoft Teams here..." class="w-full rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <button id="btn-process-assignment" onclick="processNewAssignment()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+            <span>✨ Generate AI Breakdown & Auto-Schedule</span>
+          </button>
+
+          <!-- Outlook Auto-Sync Card for Power Automate ("Send an email (V2)") -->
+          <div class="rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/10 border border-indigo-500/25 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Outlook Auto-Detector</span>
+                  <span id="outlook-sync-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-surface-700 text-slate-600 dark:text-slate-300">Disconnected</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Watches Outlook for emails from your Teams flow (<code>Send an email (V2)</code>) and auto-schedules them.
+                </p>
+              </div>
+              <button id="btn-connect-outlook" onclick="connectOutlookAutoSync()" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition shrink-0">
+                📧 Connect Outlook & Auto-Detect
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Filter Sender / Subject Keyword</label>
+                <input id="outlook-filter-keyword" type="text" value="Teams" placeholder="e.g., Teams or Assignment" onchange="updateOutlookFilter(this.value)" class="w-full rounded-xl px-2.5 py-1.5 text-xs bg-white dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Entra Application (Client) ID</label>
+                <input id="outlook-client-id" type="text" value="850c551e-1821-4d9b-8981-f14d070ca202" placeholder="850c551e-1821-4d9b-8981-f14d070ca202" onchange="updateOutlookClientId(this.value)" class="w-full rounded-xl px-2.5 py-1.5 text-xs font-mono bg-white dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+              <span id="outlook-last-check" class="text-slate-500 dark:text-slate-400">Auto-check: Off</span>
+              <div class="flex items-center gap-2">
+                <button onclick="checkOutlookForTeamsEmails(false)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700 font-semibold hover:border-indigo-500 transition">
+                  ↻ Check Now
+                </button>
+                <button onclick="simulateIncomingAutomationEmail()" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-600/25 transition" title="Test how a Teams channel email from your flow is auto-detected, broken down, and scheduled">
+                  ⚡ Test Flow Email
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cloud Workflow Tip -->
+          <div class="rounded-xl bg-slate-50 dark:bg-surface-900/80 border border-slate-200/80 dark:border-slate-700/70 p-3 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+            <p class="font-semibold text-slate-800 dark:text-slate-200">Zero-PowerShell Cloud Workflow:</p>
+            <p>1. Turn on Teams Assignment Push Notifications on your phone.</p>
+            <p>2. Paste new tasks here -> click <strong>Export .ics to Outlook</strong> on any card to drop it straight into your Outlook Calendar with all AI steps inside the notes.</p>
+          </div>
+        </div>
+
+        <!-- Right: Active Assignments Queue (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">Tracked & Scheduled Assignments</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Automatically fitted into free periods or study blocks before deadlines—and synced to System 2 priority.</p>
+            </div>
+            <span id="assign-badge-total" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">0 Tasks</span>
+          </div>
+
+          <div id="assignments-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: SYSTEM 2 — 45-MINUTE FREE-PERIOD REVISION PRIORITISER          -->
+    <!-- ===================================================================== -->
+    <section id="tab-revision" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Active 45-Minute Revision Pick & Focus Timer (5 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Priority Recommendation Card -->
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">System 2 Live Priority</span>
+              <span id="rev-priority-reason" class="text-xs font-medium text-emerald-100">Balanced Rotation</span>
+            </div>
+            <h2 id="rev-hero-subject" class="text-2xl font-extrabold mt-1">Add Your First Topic</h2>
+            <p id="rev-hero-topic" class="text-sm text-emerald-50 mt-1">Start fresh: add topics for Economics, Maths, or Psychology on the right—or add a test date to auto-switch priority.</p>
+
+            <div class="mt-4 bg-black/20 rounded-xl p-3 text-xs space-y-1.5">
+              <div class="font-bold text-emerald-100 uppercase tracking-wider">45-Minute Free-Period Structure (5m Buffer):</div>
+              <div id="rev-structure-steps" class="space-y-1 text-white/95">
+                <div>• <strong>00–05m:</strong> Brain dump / recall key formulas or definitions</div>
+                <div>• <strong>05–25m:</strong> Active recall, diagrams, or worked examples</div>
+                <div>• <strong>25–40m:</strong> Timed exam-style questions</div>
+                <div>• <strong>40–45m:</strong> Mark mistakes & write next session's starter</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 45-Min Free Period / 50-Min Home Study Timer -->
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm text-center space-y-4">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="setTimerMode(45)" id="timer-mode-45" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">45m Free Period</button>
+              <button onclick="setTimerMode(25)" id="timer-mode-25" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-surface-700">25m Home Block 1</button>
+              <button onclick="setTimerMode(10)" id="timer-mode-10" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-surface-700">10m Low-Energy</button>
+            </div>
+
+            <div>
+              <div id="timer-display" class="text-5xl font-extrabold tracking-tight tabular-nums">45:00</div>
+              <p id="timer-phase-label" class="text-xs text-slate-500 dark:text-slate-400 mt-1">50m school period = 45m focus + 5m transition buffer</p>
+            </div>
+
+            <div class="flex items-center justify-center gap-3">
+              <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+                Start Focus
+              </button>
+              <button onclick="resetTimer()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-surface-700 hover:bg-slate-200 dark:hover:bg-surface-600 font-semibold text-sm transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Subject Topics, Test Override & Free Period Queue (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Add Topic / Upcoming Test Form -->
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">Subject Topics & Upcoming Tests</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Adding a test date or marking a topic "Weak" automatically bumps that subject into your next 45m free periods.</p>
+              </div>
+              <button onclick="generateAIRecallPlan()" id="btn-ai-topic" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                ✨ AI 45m Session Plan
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <select id="topic-subject" class="sm:col-span-3 rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="Mathematics">Mathematics</option>
+                <option value="Economics">Economics</option>
+                <option value="Psychology">Psychology</option>
+                <option value="Financial Services">Financial Services</option>
+                <option value="Religious Education">Religious Education</option>
+              </select>
+              <input id="topic-name" type="text" placeholder="Topic (e.g., Differentiation / AD-AS / Attachment)" class="sm:col-span-4 rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              <select id="topic-status" class="sm:col-span-3 rounded-xl px-3 py-2 text-sm bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700">
+                <option value="normal">Normal Rotation</option>
+                <option value="weak">Weak Topic (Boost)</option>
+                <option value="test">Upcoming Test (Top Priority)</option>
+              </select>
+              <button onclick="addTopic()" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+                + Add
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="font-semibold text-slate-600 dark:text-slate-300">Optional Test Date:</label>
+              <input id="topic-test-date" type="date" class="rounded-xl px-2.5 py-1 bg-slate-50 dark:bg-surface-900 border border-slate-200 dark:border-slate-700" />
+              <span class="text-slate-400">If set, System 2 switches your upcoming free periods to this subject automatically.</span>
+            </div>
+
+            <div id="topics-list" class="space-y-2 pt-2"></div>
+          </div>
+
+          <!-- Upcoming 45-Minute Free Periods Auto-Assignment -->
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+            <h3 class="font-bold text-base mb-1">Your Weekly 45-Minute Free-Period Slots (Auto-Assigned)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              Every 50-minute <strong>6th Form Study</strong> block is pre-mapped to 45 minutes of targeted revision + 5-minute buffer, dynamically switching when a test or urgent assignment arrives.
+            </p>
+            <div id="free-periods-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: MASTER TIMETABLE & ADHD CONTROLS                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-timetable" class="tab-panel hidden space-y-6">
+      <!-- Dynamic Routine Controls Bar -->
+      <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold">Master Weekly Timetable & Dynamic Switches</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              All routine rules preserved: 6:15 AM wake, 8:45 PM wind-down, 9:00–9:20 PM skincare, 9:30 PM lights out, Monday home tutoring (5:30–7:00 PM), Thursday rugby (6:30–8:00 PM), Sunday match (~12:00 PM return).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Wednesday Rugby Intensity Selector -->
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-surface-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-semibold">Wed Rugby:</span>
+              <select id="wed-rugby-select" onchange="updateWedRugby(this.value)" class="text-xs font-bold bg-transparent text-indigo-600 dark:text-indigo-400 focus:outline-none">
+                <option value="light">No / Light (Gym B + Econ)</option>
+                <option value="moderate">Moderate (Skip Gym, Econ if energy)</option>
+                <option value="heavy">Heavy (Rugby replaces Gym, Econ → Sat)</option>
+              </select>
+            </div>
+
+            <!-- Friday / Saturday Swap Button -->
+            <button id="btn-fri-sat-swap" onclick="toggleFriSatSwap()" class="px-3 py-2 rounded-xl text-xs font-bold border transition bg-slate-100 dark:bg-surface-900 border-slate-200 dark:border-slate-700 hover:border-indigo-500">
+              ⇄ Friday Social Mode: Off
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 7-Day Master Timetable Cards -->
+      <div id="master-week-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Missed-Session Recovery, Sunday 20-Min Reset & Cross-Device Cloud Sync -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Missed-Session Recovery Rules -->
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Missed-Session Recovery Rules</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Never double up tomorrow or restart the week. Resume at the next scheduled activity.</p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between items-center">
+              <span>Missed Maths / Econ / Psych</span>
+              <span class="font-bold text-indigo-500">→ Move to Saturday</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between items-center">
+              <span>Missed Tuesday Gym</span>
+              <span class="font-bold text-emerald-500">→ Move to Friday if free</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between items-center">
+              <span>Missed Friday Gym</span>
+              <span class="font-bold text-emerald-500">→ Move to Saturday</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 flex justify-between items-center">
+              <span>Entire Unproductive Day</span>
+              <span class="font-bold text-amber-500">→ Resume next block</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sunday 20-Minute Weekly Reset (Post-12:00 PM Match Return) -->
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">Sunday 20-Min Reset</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">After ~12:00 PM match return, shower & meal</p>
+            </div>
+            <button onclick="resetSundayChecklist()" class="text-xs text-slate-400 hover:text-indigo-500">Reset</button>
+          </div>
+          <div id="sunday-reset-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Phone <-> Laptop Cloud Sync (JSON Backup & Outlook .ics) -->
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Phone ↔ Laptop Sync & Outlook</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Save this single HTML file to OneDrive/iCloud/Google Drive, or transfer your state file between phone and laptop in seconds.
+          </p>
+          <div class="space-y-2 pt-1">
+            <button onclick="exportAllICS()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+              📅 Download Full Week + Assignments (.ics for Outlook)
+            </button>
+            <button onclick="exportBackupJSON()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-surface-700 hover:bg-slate-200 dark:hover:bg-surface-600 font-semibold text-xs transition">
+              💾 Export App Data Backup (.json)
+            </button>
+            <label class="block w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-center font-semibold text-xs cursor-pointer hover:border-indigo-500 transition">
+              📂 Import App Data Backup (.json)
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-surface-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
+    <div class="grid grid-cols-4 gap-1">
+      <button onclick="switchTab('digest')" data-tab="digest" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>⚡</span>
+        <span>Digest</span>
+      </button>
+      <button onclick="switchTab('assignments')" data-tab="assignments" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>📋</span>
+        <span>Teams AI</span>
+      </button>
+      <button onclick="switchTab('revision')" data-tab="revision" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>⏱️</span>
+        <span>45m Rev</span>
+      </button>
+      <button onclick="switchTab('timetable')" data-tab="timetable" class="nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold">
+        <span>🗓️</span>
+        <span>Master</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT SCHOOL TIMETABLE & MASTER WEEKLY ROUTINE DATA
+    // =========================================================================
+    const SCHOOL_TIMETABLE = {
+      Monday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Economics (12D/Ec1a)', type: 'school', subject: 'Economics' },
+        { time: '09:25–10:15', title: 'S2: 6th Form Study (ST2/Mon:2)', type: 'free', slotId: 'Mon-S2' },
+        { time: '10:15–11:05', title: 'S3: 6th Form Study (ST2/Mon:3)', type: 'free', slotId: 'Mon-S3' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology (12A/Py1b)', type: 'school', subject: 'Psychology' },
+        { time: '12:15–13:05', title: 'S5: Financial Services (12E/Fs1)', type: 'school', subject: 'Financial Services' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '14:55–15:45', title: 'S7: Maths (12C/Ma1b)', type: 'school', subject: 'Mathematics' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Tuesday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '09:25–10:15', title: 'S2: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '10:15–11:05', title: 'S3: Tutor (VS2/Tt)', type: 'school' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: 6th Form Study (ST/Tue:4)', type: 'free', slotId: 'Tue-S4' },
+        { time: '12:15–13:05', title: 'S5: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: 6th Form Study (ST2/Tue:6)', type: 'free', slotId: 'Tue-S6' },
+        { time: '14:55–15:45', title: 'S7: Economics (12D/Ec1b)', type: 'school', subject: 'Economics' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Wednesday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Economics (12D/Ec1b)', type: 'school', subject: 'Economics' },
+        { time: '09:25–10:15', title: 'S2: Economics (12D/Ec1a)', type: 'school', subject: 'Economics' },
+        { time: '10:15–11:05', title: 'S3: 6th Form Study (ST2/Wed:3)', type: 'free', slotId: 'Wed-S3' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '12:15–13:05', title: 'S5: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Games (Va/Ga1)', type: 'sport' },
+        { time: '14:55–15:45', title: 'S7: Games (Va/Ga1)', type: 'sport' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Thursday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: 6th Form Study (ST/Thu:1)', type: 'free', slotId: 'Thu-S1' },
+        { time: '09:25–10:15', title: 'S2: Religious Education (12a/Re4)', type: 'school', subject: 'Religious Education' },
+        { time: '10:15–11:05', title: 'S3: Psychology (12A/Pyla)', type: 'school', subject: 'Psychology' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Financial Services (12E/Fs1)', type: 'school', subject: 'Financial Services' },
+        { time: '12:15–13:05', title: 'S5: Economics (12D/Ec1a)', type: 'school', subject: 'Economics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: Maths (12C/Ma1b)', type: 'school', subject: 'Mathematics' },
+        { time: '14:55–15:45', title: 'S7: 6th Form Study (ST3/Thu:7)', type: 'free', slotId: 'Thu-S7' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ],
+      Friday: [
+        { time: '08:25–08:35', title: 'AM Reg (VS2/Am)', type: 'school' },
+        { time: '08:35–09:25', title: 'S1: Maths (12C/Mala)', type: 'school', subject: 'Mathematics' },
+        { time: '09:25–10:15', title: 'S2: 6th Form Study (ST2/Fri:2)', type: 'free', slotId: 'Fri-S2' },
+        { time: '10:15–11:05', title: 'S3: Tutor (VS2/Tt)', type: 'school' },
+        { time: '11:05–11:25', title: 'Break (SBr)', type: 'break' },
+        { time: '11:25–12:15', title: 'S4: Psychology (12A/Py1b)', type: 'school', subject: 'Psychology' },
+        { time: '12:15–13:05', title: 'S5: Economics (12D/Ec1b)', type: 'school', subject: 'Economics' },
+        { time: '13:05–14:05', title: 'Lunch (SLu)', type: 'break' },
+        { time: '14:05–14:55', title: 'S6: 6th Form Study (ST/Fri:6)', type: 'free', slotId: 'Fri-S6' },
+        { time: '14:55–15:45', title: 'S7: 6th Form Study (ST2/Fri:7)', type: 'free', slotId: 'Fri-S7' },
+        { time: '15:45–16:45', title: 'SEC', type: 'school' }
+      ]
+    };
+
+    const ALL_FREE_SLOTS = [
+      { id: 'Mon-S2', day: 'Monday', period: 'S2', time: '09:25–10:15' },
+      { id: 'Mon-S3', day: 'Monday', period: 'S3', time: '10:15–11:05' },
+      { id: 'Tue-S4', day: 'Tuesday', period: 'S4', time: '11:25–12:15' },
+      { id: 'Tue-S6', day: 'Tuesday', period: 'S6', time: '14:05–14:55' },
+      { id: 'Wed-S3', day: 'Wednesday', period: 'S3', time: '10:15–11:05' },
+      { id: 'Thu-S1', day: 'Thursday', period: 'S1', time: '08:35–09:25' },
+      { id: 'Thu-S7', day: 'Thursday', period: 'S7', time: '14:55–15:45' },
+      { id: 'Fri-S2', day: 'Friday', period: 'S2', time: '09:25–10:15' },
+      { id: 'Fri-S6', day: 'Friday', period: 'S6', time: '14:05–14:55' },
+      { id: 'Fri-S7', day: 'Friday', period: 'S7', time: '14:55–15:45' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'master_student_os_v1';
+    const DEFAULT_ENTRA_CLIENT_ID = '850c551e-1821-4d9b-8981-f14d070ca202';
+
+    const DEFAULT_STATE = {
+      activeTab: 'digest',
+      lowEnergyMode: false,
+      wedRugbyIntensity: 'light', // 'light' | 'moderate' | 'heavy'
+      friSatSwapped: false,
+      assignments: [],
+      topics: [],
+      dailyChecklist: [
+        { id: 'd1', text: '6:15 AM Wake up & morning routine', done: false },
+        { id: 'd2', text: 'Attend school / fixed commitments', done: false },
+        { id: 'd3', text: 'Complete today’s main priority block', done: false },
+        { id: 'd4', text: 'Eat properly & stay hydrated', done: false },
+        { id: 'd5', text: '8:45 PM Prep tomorrow’s bag & clothes', done: false },
+        { id: 'd6', text: '9:00–9:20 PM Skincare routine', done: false },
+        { id: 'd7', text: '9:30 PM Lights out (protect sleep)', done: false }
+      ],
+      weeklyTracker: [
+        { id: 'w1', label: 'Mathematics Sessions', target: 3, count: 0 },
+        { id: 'w2', label: 'Economics Sessions', target: 3, count: 0 },
+        { id: 'w3', label: 'Psychology Sessions', target: 3, count: 0 },
+        { id: 'w4', label: 'Gym Sessions (Split TBD)', target: 3, count: 0 },
+        { id: 'w5', label: 'Thu Rugby & Sun Match', target: 2, count: 0 }
+      ],
+      sundayChecklist: [
+        { id: 's1', text: 'Check Teams assignments & upcoming test dates', done: false },
+        { id: 's2', text: 'Update System 2 topics & priority tags', done: false },
+        { id: 's3', text: 'Pack Monday school bag & lay out clothes', done: false },
+        { id: 's4', text: 'Wash & organise gym + rugby kit', done: false },
+        { id: 's5', text: 'Tidy desk & pick Monday’s first 5-min task', done: false }
+      ],
+      outlookSync: {
+        enabled: false,
+        keyword: 'Teams',
+        clientId: DEFAULT_ENTRA_CLIENT_ID,
+        accountEmail: '',
+        seenMessageIds: [],
+        lastChecked: null
+      }
+    };
+
+    let state = loadState();
+    let outlookPollTimer = null;
+    let msalInstance = null;
+    let msalActiveClientId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const mergedSync = {
+          ...structuredClone(DEFAULT_STATE.outlookSync),
+          ...(parsed.outlookSync || {})
+        };
+        if (!mergedSync.clientId) {
+          mergedSync.clientId = DEFAULT_ENTRA_CLIENT_ID;
+        }
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          outlookSync: mergedSync
+        };
+      } catch (e) {
+        console.warn('Load state error:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage error:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. CORE UI HELPERS (TOASTS, ESCAPING, AI & ASSIGNMENT BREAKDOWN)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, message = '', variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100',
+        warning: 'bg-amber-950/95 border-amber-500/40 text-amber-100',
+        info: 'bg-slate-900/95 border-indigo-500/40 text-slate-100'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border p-3.5 shadow-xl backdrop-blur-md transition-all duration-200 ${styles[variant] || styles.info}`;
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold tracking-tight">${escapeHtml(title)}</div>
+            ${message ? `<p class="text-[11px] opacity-90 mt-0.5 leading-snug">${escapeHtml(message)}</p>` : ''}
+          </div>
+          <button type="button" class="text-xs opacity-70 hover:opacity-100 px-1" aria-label="Close">✕</button>
+        </div>
+      `;
+
+      toast.querySelector('button')?.addEventListener('click', () => toast.remove());
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.isConnected) toast.remove();
+      }, 5500);
+    }
+
+    async function callGeminiWithBackoff(prompt) {
+      // Optional hook if an external AI endpoint/key is configured; otherwise falls back cleanly to local ADHD rules
+      if (typeof window.CUSTOM_AI_HANDLER === 'function') {
+        try {
+          return await window.CUSTOM_AI_HANDLER(prompt);
+        } catch (e) {
+          console.warn('Custom AI handler fallback:', e);
+        }
+      }
+      return null;
+    }
+
+    function buildLocalAssignmentBreakdown(subject, title, raw, type) {
+      const cleanTitle = title || 'Teams Task';
+      const isTest = type === 'Test';
+      const summary = isTest
+        ? `Upcoming ${subject} assessment on "${cleanTitle}". Focus on active recall of key concepts first, followed by timed exam practice.`
+        : `Complete the ${subject} task "${cleanTitle}" using the pasted instructions, breaking it into short, low-friction blocks before the due date.`;
+
+      const starter = `Open your ${subject} notes/Teams brief for "${cleanTitle}" and write down the first 3 bullet points or sub-questions (5 mins).`;
+
+      const steps = isTest
+        ? [
+            `5m: List the core sub-topics and formulas/studies needed for ${cleanTitle}`,
+            '15m: Closed-book brain dump & key diagram/definition recall',
+            '20m: Complete timed exam questions under test conditions',
+            '5m: Mark answers and log any weak areas for Saturday review'
+          ]
+        : [
+            `5m: Read the prompt for "${cleanTitle}" and outline the required sections`,
+            '15m: Draft the main points / first half of calculations or paragraphs',
+            '20m: Complete remaining questions and check against mark scheme/rubric',
+            '5m: Proofread, save PDF/document, and submit on Microsoft Teams'
+          ];
+
+      return { summary, steps, starter };
+    }
+
+    function findBestScheduleSlot(dueDateStr, subject) {
+      const usedSlotIds = new Set(state.assignments.filter(a => !a.done).map(a => a.scheduledSlotId));
+      const freeSlot = ALL_FREE_SLOTS.find(s => !usedSlotIds.has(s.id)) || ALL_FREE_SLOTS[0];
+      return {
+        id: freeSlot.id,
+        day: freeSlot.day,
+        time: freeSlot.time,
+        label: `${freeSlot.day} ${freeSlot.period} (${freeSlot.time} • 45m Free-Period Focus)`
+      };
+    }
+
+    function loadSampleAssignment() {
+      document.getElementById('assign-subject').value = 'Psychology';
+      document.getElementById('assign-due').value = getFutureDateISO(3);
+      document.getElementById('assign-type').value = 'Homework';
+      document.getElementById('assign-duration').value = '45';
+      document.getElementById('assign-title').value = 'Working Memory Model — 16-Mark Evaluation Essay';
+      document.getElementById('assign-raw').value = 'Outline and evaluate the Working Memory Model (Baddeley & Hitch). Include AO1 components (Central Executive, Phonological Loop, Visuo-Spatial Sketchpad, Episodic Buffer) and at least 3 AO3 research points (e.g., KF case study, dual-task studies).';
+      showToast('Example Loaded', 'Click "Generate AI Breakdown & Auto-Schedule" to slot it into your timetable.');
+    }
+
+    async function processNewAssignment() {
+      const subject = document.getElementById('assign-subject').value;
+      const due = document.getElementById('assign-due').value || getFutureDateISO(3);
+      const type = document.getElementById('assign-type').value;
+      const duration = document.getElementById('assign-duration').value;
+      const titleInput = document.getElementById('assign-title');
+      const rawInput = document.getElementById('assign-raw');
+
+      const title = titleInput.value.trim();
+      const raw = rawInput.value.trim();
+
+      if (!title && !raw) {
+        showToast('Missing Details', 'Enter an assignment title or paste the Teams instructions first.', 'warning');
+        return;
+      }
+
+      const finalTitle = title || raw.split('\n')[0].slice(0, 60);
+      const btn = document.getElementById('btn-process-assignment');
+      btn.disabled = true;
+      btn.textContent = '⏳ Generating Steps & Scheduling...';
+
+      const prompt = `Break down this A-Level ${subject} ${type}: "${finalTitle}". Instructions: ${raw}`;
+      let aiResult = await callGeminiWithBackoff(prompt);
+      if (!aiResult || !aiResult.summary || !Array.isArray(aiResult.steps)) {
+        aiResult = buildLocalAssignmentBreakdown(subject, finalTitle, raw, type);
+      }
+
+      const slot = findBestScheduleSlot(due, subject);
+
+      state.assignments.unshift({
+        id: 'asg_' + Date.now(),
+        subject,
+        title: finalTitle,
+        raw,
+        due,
+        type,
+        duration,
+        summary: aiResult.summary,
+        steps: aiResult.steps,
+        starter: aiResult.starter,
+        scheduledSlotId: slot.id,
+        scheduledLabel: slot.label,
+        scheduledDay: slot.day,
+        scheduledTime: slot.time,
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+
+      state.topics.unshift({
+        id: 'top_asg_' + Date.now(),
+        subject,
+        name: `${type === 'Test' ? 'TEST: ' : 'Assignment: '}${finalTitle}`,
+        status: type === 'Test' ? 'test' : 'weak',
+        testDate: due,
+        autoLinked: true
+      });
+
+      titleInput.value = '';
+      rawInput.value = '';
+      btn.disabled = false;
+      btn.innerHTML = '<span>✨ Generate AI Breakdown & Auto-Schedule</span>';
+
+      saveState();
+      renderAll();
+      showToast('Assignment Scheduled!', `"${finalTitle}" slotted into ${slot.label} & boosted in System 2.`, 'success');
+    }
+
+    function toggleAssignmentDone(id) {
+      const a = state.assignments.find(x => x.id === id);
+      if (a) {
+        a.done = !a.done;
+        saveState();
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 5B. OUTLOOK AUTO-DETECTOR FOR POWER AUTOMATE TEAMS FLOW (MSAL + GRAPH)
+    // =========================================================================
+    function updateOutlookFilter(val) {
+      state.outlookSync.keyword = (val || 'Teams').trim();
+      saveState();
+    }
+
+    function updateOutlookClientId(val) {
+      state.outlookSync.clientId = (val || DEFAULT_ENTRA_CLIENT_ID).trim();
+      msalInstance = null;
+      msalActiveClientId = null;
+      saveState();
+    }
+
+    function getCleanRedirectUri() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function getOrCreateMsalClient(clientId) {
+      if (!window.msal || !window.msal.PublicClientApplication) {
+        return null;
+      }
+      if (msalInstance && msalActiveClientId === clientId) {
+        return msalInstance;
+      }
+      msalInstance = new window.msal.PublicClientApplication({
+        auth: {
+          clientId: clientId,
+          authority: 'https://login.microsoftonline.com/common',
+          redirectUri: getCleanRedirectUri()
+        },
+        cache: {
+          cacheLocation: 'localStorage',
+          storeAuthStateInCookie: false
+        }
+      });
+      msalActiveClientId = clientId;
+      return msalInstance;
+    }
+
+    async function acquireOutlookGraphToken(interactive = false) {
+      const clientIdInput = document.getElementById('outlook-client-id');
+      const clientId = (clientIdInput?.value || state.outlookSync.clientId || DEFAULT_ENTRA_CLIENT_ID).trim();
+      state.outlookSync.clientId = clientId;
+      saveState();
+
+      const pca = getOrCreateMsalClient(clientId);
+      if (!pca) {
+        throw new Error('Microsoft MSAL library is still loading or blocked by network/adblocker.');
+      }
+
+      const scopes = ['User.Read', 'Mail.Read'];
+      const accounts = pca.getAllAccounts();
+
+      if (accounts.length > 0 && !interactive) {
+        try {
+          const silentRes = await pca.acquireTokenSilent({
+            scopes,
+            account: accounts[0]
+          });
+          window.OUTLOOK_ACCESS_TOKEN = silentRes.accessToken;
+          state.outlookSync.accountEmail = silentRes.account?.username || accounts[0].username || '';
+          return silentRes.accessToken;
+        } catch (silentErr) {
+          if (!interactive) return window.OUTLOOK_ACCESS_TOKEN || null;
+        }
+      }
+
+      if (interactive) {
+        const popupRes = await pca.loginPopup({
+          scopes,
+          prompt: 'select_account'
+        });
+        window.OUTLOOK_ACCESS_TOKEN = popupRes.accessToken;
+        state.outlookSync.accountEmail = popupRes.account?.username || '';
+        return popupRes.accessToken;
+      }
+
+      return window.OUTLOOK_ACCESS_TOKEN || null;
+    }
+
+    async function connectOutlookAutoSync() {
+      const btn = document.getElementById('btn-connect-outlook');
+      const clientIdInput = document.getElementById('outlook-client-id');
+      const clientId = (clientIdInput?.value || state.outlookSync.clientId || DEFAULT_ENTRA_CLIENT_ID).trim();
+      state.outlookSync.clientId = clientId;
+
+      if (state.outlookSync.enabled) {
+        state.outlookSync.enabled = false;
+        if (outlookPollTimer) {
+          clearInterval(outlookPollTimer);
+          outlookPollTimer = null;
+        }
+        saveState();
+        renderOutlookSyncStatus();
+        showToast('Outlook Auto-Detect Paused', 'Automatic inbox checking for Teams flow emails is now off.');
+        return;
+      }
+
+      if (window.location.protocol === 'file:' || window.location.protocol === 'blob:') {
+        showToast(
+          'Hosted HTTPS URL Needed for Entra Popup',
+          `Microsoft Entra blocks "${window.location.protocol}//" redirects. Host index.html on HTTPS/localhost and add that exact URL as an SPA Redirect URI in Entra.`,
+          'warning'
+        );
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '🔄 Opening Microsoft Login...';
+
+      try {
+        await acquireOutlookGraphToken(true);
+
+        state.outlookSync.enabled = true;
+        saveState();
+
+        if (outlookPollTimer) clearInterval(outlookPollTimer);
+        outlookPollTimer = setInterval(() => {
+          checkOutlookForTeamsEmails(true);
+        }, 60000);
+
+        showToast(
+          'Outlook Connected!',
+          `Signed in${state.outlookSync.accountEmail ? ` as ${state.outlookSync.accountEmail}` : ''}. Checking inbox for Teams flow emails...`,
+          'success'
+        );
+
+        await checkOutlookForTeamsEmails(false);
+      } catch (err) {
+        console.warn('Entra / MSAL login error:', err);
+        state.outlookSync.enabled = false;
+        saveState();
+        const reason = err?.errorMessage || err?.message || 'Popup closed or blocked by browser/school IT.';
+        showToast(
+          'Microsoft Sign-In Did Not Complete',
+          `${reason} (Ensure ${getCleanRedirectUri()} is added as an SPA Redirect URI in Entra).`,
+          'warning'
+        );
+      } finally {
+        btn.disabled = false;
+        renderOutlookSyncStatus();
+      }
+    }
+
+    function deleteAssignment(id) {
+      state.assignments = state.assignments.filter(a => a.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function inferSubjectFromText(text) {
+      const lower = (text || '').toLowerCase();
+      if (lower.includes('psych') || lower.includes('memory') || lower.includes('attachment') || lower.includes('phobia')) return 'Psychology';
+      if (lower.includes('econ') || lower.includes('inflation') || lower.includes('adas') || lower.includes('supply') || lower.includes('demand')) return 'Economics';
+      if (lower.includes('math') || lower.includes('differentiation') || lower.includes('integrat') || lower.includes('calculus') || lower.includes('trigonometr')) return 'Mathematics';
+      if (lower.includes('financ') || lower.includes('banking') || lower.includes('credit')) return 'Financial Services';
+      if (lower.includes('religion') || lower.includes('ethics') || lower.includes('theology')) return 'Religious Education';
+      return 'Psychology';
+    }
+
+    function detectDueDateFromText(text) {
+      const match = (text || '').match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      if (match) return match[1];
+      return getFutureDateISO(3);
+    }
+
+    async function ingestAutomationEmailMessage(msg) {
+      if (!msg || !msg.id) return false;
+      if (state.outlookSync.seenMessageIds.includes(msg.id)) return false;
+
+      const combined = `${msg.subject || ''} ${msg.bodyPreview || ''} ${msg.bodyText || ''}`;
+      const keyword = (state.outlookSync.keyword || 'Teams').toLowerCase();
+      const matchesTeamsFlow =
+        combined.toLowerCase().includes(keyword) ||
+        combined.toLowerCase().includes('channel') ||
+        combined.toLowerCase().includes('assignment') ||
+        (msg.fromAddress || '').toLowerCase().includes('teams');
+
+      if (!matchesTeamsFlow) return false;
+
+      state.outlookSync.seenMessageIds.push(msg.id);
+
+      const subject = inferSubjectFromText(combined);
+      const isTest = /\b(test|exam|assessment|quiz|mock)\b/i.test(combined);
+      const type = isTest ? 'Test' : 'Homework';
+      const due = detectDueDateFromText(combined);
+      const title = (msg.subject || 'New Teams Channel Assignment')
+        .replace(/^(re:|fw:|fwd:)\s*/gi, '')
+        .replace(/^\[?teams.*?\]?\s*[-:]?\s*/i, '')
+        .trim() || 'New Teams Channel Assignment';
+      const raw = (msg.bodyText || msg.bodyPreview || title).trim();
+
+      const prompt = `You are an ADHD academic coach for a UK A-Level student (${subject}).
+A new email from a Power Automate Teams channel flow just arrived:
+Subject: ${title}
+Body: ${raw}
+
+Return ONLY valid JSON with keys:
+- "summary": string (2 crisp plain-English sentences)
+- "steps": array of 4 to 5 short actionable step strings with minute estimates (e.g. "5m: ...")
+- "starter": string (one ultra-easy 5-minute starter action)`;
+
+      let aiResult = await callGeminiWithBackoff(prompt);
+      if (!aiResult || !aiResult.summary || !Array.isArray(aiResult.steps)) {
+        aiResult = buildLocalAssignmentBreakdown(subject, title, raw, type);
+      }
+
+      const slot = findBestScheduleSlot(due, subject);
+
+      state.assignments.unshift({
+        id: 'asg_mail_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subject,
+        title,
+        raw,
+        due,
+        type,
+        duration: isTest ? '45' : '50',
+        summary: aiResult.summary,
+        steps: aiResult.steps,
+        starter: aiResult.starter,
+        scheduledSlotId: slot.id,
+        scheduledLabel: slot.label,
+        scheduledDay: slot.day,
+        scheduledTime: slot.time,
+        source: 'Outlook Automation Email',
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+
+      const existingTopic = state.topics.find(t => t.subject === subject && t.name.toLowerCase() === title.toLowerCase());
+      if (!existingTopic) {
+        state.topics.unshift({
+          id: 'top_mail_' + Date.now(),
+          subject,
+          name: `${type === 'Test' ? 'TEST PREP: ' : 'Teams Flow: '}${title}`,
+          status: type === 'Test' ? 'test' : 'weak',
+          testDate: due,
+          autoLinked: true
+        });
+      }
+
+      saveState();
+      renderAll();
+
+      // Clear confirmation notification that the Teams email was implemented, broken down & scheduled
+      showToast(
+        '✅ Teams Email Implemented & Scheduled',
+        `"${title}" (${subject}) was broken down by AI and slotted into ${slot.label}.`,
+        'success'
+      );
+
+      return true;
+    }
+
+    async function checkOutlookForTeamsEmails(isBackgroundPoll = false) {
+      state.outlookSync.lastChecked = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      let implementedCount = 0;
+
+      // Refresh or reuse MSAL Graph access token silently when connected
+      let token = window.OUTLOOK_ACCESS_TOKEN || null;
+      if (state.outlookSync.enabled) {
+        try {
+          token = await acquireOutlookGraphToken(false);
+        } catch (tokenErr) {
+          console.warn('Silent token refresh skipped:', tokenErr);
+        }
+      }
+
+      if (token) {
+        try {
+          const q = encodeURIComponent(state.outlookSync.keyword || 'Teams');
+          const res = await fetch(`https://graph.microsoft.com/v1.0/me/messages?$top=10&$search="${q}"&$select=id,subject,bodyPreview,body,from`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const msgs = Array.isArray(data?.value) ? data.value : [];
+            for (const m of msgs) {
+              const plainBody = (m.body?.content || m.bodyPreview || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+              const added = await ingestAutomationEmailMessage({
+                id: m.id,
+                subject: m.subject,
+                bodyPreview: m.bodyPreview,
+                bodyText: plainBody,
+                fromAddress: m.from?.emailAddress?.address || ''
+              });
+              if (added) implementedCount++;
+            }
+          }
+        } catch (err) {
+          console.warn('Outlook Graph check error:', err);
+        }
+      }
+
+      saveState();
+      renderOutlookSyncStatus();
+
+      if (!isBackgroundPoll && implementedCount === 0) {
+        showToast(
+          'Outlook Auto-Detect Active',
+          token
+            ? `Checked Outlook for "${state.outlookSync.keyword}" emails — no new unprocessed Teams flow emails right now.`
+            : 'Click "Connect Outlook & Auto-Detect" to sign in via Microsoft Entra, or click "Test Flow Email" anytime to preview a full auto-import.',
+          'info'
+        );
+      }
+    }
+
+    async function simulateIncomingAutomationEmail() {
+      const sampleId = 'flow_msg_' + Date.now();
+      const sampleEmail = {
+        id: sampleId,
+        subject: 'Teams Channel Flow: Economics — Elasticity & PED Exam Questions',
+        fromAddress: 'no-reply@teams-automation.school.ac.uk',
+        bodyPreview: 'New message posted in Teams channel with converted PDF worksheet on Price Elasticity of Demand.',
+        bodyText: `New Teams channel message detected by Power Automate flow. Converted PDF attachment: Economics PED & Cross Elasticity Worksheet. Complete Q1–Q6 calculations and 10-mark evaluation before ${getFutureDateISO(3)}.`
+      };
+      await ingestAutomationEmailMessage(sampleEmail);
+    }
+
+    function renderOutlookSyncStatus() {
+      const badge = document.getElementById('outlook-sync-badge');
+      const btn = document.getElementById('btn-connect-outlook');
+      const lastCheckEl = document.getElementById('outlook-last-check');
+      const kwInput = document.getElementById('outlook-filter-keyword');
+      const cidInput = document.getElementById('outlook-client-id');
+
+      if (!badge || !btn || !lastCheckEl) return;
+
+      if (kwInput && document.activeElement !== kwInput) {
+        kwInput.value = state.outlookSync.keyword || 'Teams';
+      }
+      if (cidInput && document.activeElement !== cidInput) {
+        cidInput.value = state.outlookSync.clientId || DEFAULT_ENTRA_CLIENT_ID;
+      }
+
+      if (state.outlookSync.enabled) {
+        badge.textContent = state.outlookSync.accountEmail ? `Connected (${state.outlookSync.accountEmail})` : 'Active (Auto-Watching)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+        btn.textContent = '⏸ Pause Auto-Detect';
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition shrink-0';
+        lastCheckEl.textContent = `Auto-check: Every 60s • Keyword "${state.outlookSync.keyword}"${state.outlookSync.lastChecked ? ` • Last: ${state.outlookSync.lastChecked}` : ''}`;
+      } else {
+        badge.textContent = 'Disconnected';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-surface-700 text-slate-600 dark:text-slate-300';
+        btn.textContent = '📧 Connect Outlook & Auto-Detect';
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition shrink-0';
+        lastCheckEl.textContent = 'Auto-check: Off';
+      }
+    }
+
+    // =========================================================================
+    // 6. SYSTEM 2: DYNAMIC 45-MINUTE FREE-PERIOD REVISION ENGINE
+    // =========================================================================
+    function addTopic() {
+      const subject = document.getElementById('topic-subject').value;
+      const name = document.getElementById('topic-name').value.trim();
+      const status = document.getElementById('topic-status').value;
+      const testDate = document.getElementById('topic-test-date').value;
+
+      if (!name) {
+        showToast('Enter a Topic', 'Type the topic area you want to revise (e.g., Differentiation or AD/AS).', 'warning');
+        return;
+      }
+
+      state.topics.unshift({
+        id: 'top_' + Date.now(),
+        subject,
+        name,
+        status: testDate ? 'test' : status,
+        testDate: testDate || ''
+      });
+
+      document.getElementById('topic-name').value = '';
+      document.getElementById('topic-test-date').value = '';
+      saveState();
+      renderAll();
+      showToast('Topic Added', `${subject}: ${name} added to your 45-minute free-period engine.`, 'success');
+    }
+
+    function cycleTopicStatus(id) {
+      const t = state.topics.find(x => x.id === id);
+      if (!t) return;
+      const order = ['normal', 'weak', 'test'];
+      t.status = order[(order.indexOf(t.status) + 1) % order.length];
+      saveState();
+      renderAll();
+    }
+
+    function deleteTopic(id) {
+      state.topics = state.topics.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function computeRevisionQueue() {
+      // Score topics so Tests / Urgent Assignments jump to the front while preserving balanced rotation
+      const scored = state.topics.map((t, idx) => {
+        let score = 10 - (idx * 0.1);
+        let reason = 'Spaced Rotation';
+        if (t.status === 'test') {
+          score += 100;
+          reason = t.testDate ? `Test/Deadline (${t.testDate})` : 'Upcoming Test Priority';
+        } else if (t.status === 'weak') {
+          score += 50;
+          reason = 'Weak Topic Focus';
+        }
+        if (t.testDate) {
+          const daysAway = Math.max(0, Math.ceil((new Date(t.testDate) - new Date()) / 86400000));
+          score += Math.max(0, 30 - daysAway);
+        }
+        return { ...t, score, reason };
+      }).sort((a, b) => b.score - a.score);
+
+      // Map the 10 weekly 45-minute free periods
+      const defaultSubjects = ['Mathematics', 'Economics', 'Psychology'];
+      return ALL_FREE_SLOTS.map((slot, i) => {
+        // Check if an active System 1 assignment is explicitly scheduled into this free period
+        const assignedTask = state.assignments.find(a => !a.done && a.scheduledSlotId === slot.id);
+        if (assignedTask) {
+          return {
+            ...slot,
+            subject: assignedTask.subject,
+            topic: `Teams Task: ${assignedTask.title}`,
+            tag: 'System 1 Task',
+            highlight: 'rose'
+          };
+        }
+
+        if (scored.length > 0) {
+          // Top priority item gets 60% of slots when a test is active, while keeping other topics rotating
+          const hasUrgentTest = scored[0].status === 'test';
+          const pick = hasUrgentTest && i % 2 === 0
+            ? scored[0]
+            : scored[i % scored.length];
+          return {
+            ...slot,
+            subject: pick.subject,
+            topic: pick.name,
+            tag: pick.reason,
+            highlight: pick.status === 'test' ? 'amber' : 'emerald'
+          };
+        }
+
+        const fallbackSub = defaultSubjects[i % defaultSubjects.length];
+        return {
+          ...slot,
+          subject: fallbackSub,
+          topic: 'Add topic in System 2 (or review last lesson notes)',
+          tag: 'Balanced Rotation',
+          highlight: 'slate'
+        };
+      });
+    }
+
+    async function generateAIRecallPlan() {
+      const queue = computeRevisionQueue();
+      const top = queue[0];
+      const btn = document.getElementById('btn-ai-topic');
+      btn.disabled = true;
+      btn.textContent = '⏳ Building 45m Plan...';
+
+      const prompt = `Create a crisp 45-minute ADHD-friendly A-Level revision plan (for a 50-minute free period with 5m buffer) for:
+Subject: ${top.subject}
+Topic: ${top.topic}
+Return ONLY JSON with key "steps" containing 4 concise strings for 00-05m, 05-25m, 25-40m, and 40-45m.`;
+
+      const res = await callGeminiWithBackoff(prompt);
+      if (res && Array.isArray(res.steps)) {
+        document.getElementById('rev-structure-steps').innerHTML = res.steps
+          .map(s => `<div>• ${escapeHtml(s)}</div>`)
+          .join('');
+        showToast('45m Plan Ready', `Custom active recall plan generated for ${top.subject}.`, 'success');
+      } else {
+        showToast('Standard 45m Template Ready', 'Using proven active-recall + exam-question 45m split.');
+      }
+
+      btn.disabled = false;
+      btn.textContent = '✨ AI 45m Session Plan';
+    }
+
+    // =========================================================================
+    // 7. 45-MINUTE / 25-MINUTE ADHD FOCUS TIMER
+    // =========================================================================
+    let timerSeconds = 45 * 60;
+    let timerTotal = 45 * 60;
+    let timerInterval = null;
+
+    function setTimerMode(mins) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerTotal = mins * 60;
+      timerSeconds = timerTotal;
+      document.getElementById('btn-timer-toggle').textContent = 'Start Focus';
+      updateTimerDisplay();
+
+      [45, 25, 10].forEach(m => {
+        const el = document.getElementById(`timer-mode-${m}`);
+        if (el) {
+          el.className = m === mins
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-surface-700';
+        }
+      });
+
+      const labels = {
+        45: '50m school period = 45m focus + 5m transition buffer',
+        25: '50m home block = 25m focus -> 5m break -> 20m focus',
+        10: 'Minimum viable 10-minute starter rule — zero guilt'
+      };
+      document.getElementById('timer-phase-label').textContent = labels[mins] || '';
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Resume Focus';
+        return;
+      }
+
+      btn.textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'Start Focus';
+          showToast('Session Complete!', 'Great focus block. Take a 5-minute water/stretch break before transitioning.', 'success');
+          return;
+        }
+        timerSeconds--;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = timerTotal;
+      document.getElementById('btn-timer-toggle').textContent = 'Start Focus';
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 8. FULL DAY BUILDER (SCHOOL + EVENING + DYNAMIC SWITCHES)
+    // =========================================================================
+    function buildFullDaySchedule(dayName) {
+      const revQueue = computeRevisionQueue();
+      const blocks = [
+        { time: '06:15–07:05', title: 'Morning Routine (Wake, Hygiene, Dressed, Breakfast)', tag: 'Anchor', color: 'slate' },
+        { time: '07:05–07:15', title: 'Final Prep & Leave for School', tag: 'Anchor', color: 'slate' }
+      ];
+
+      if (SCHOOL_TIMETABLE[dayName]) {
+        SCHOOL_TIMETABLE[dayName].forEach(p => {
+          if (p.type === 'free') {
+            const mapped = revQueue.find(r => r.id === p.slotId);
+            blocks.push({
+              time: p.time,
+              title: `${p.title.split(':')[0]}: 45m Focus → ${mapped ? mapped.subject : 'Study'} (${mapped ? mapped.topic : 'Free Period'})`,
+              tag: '45m Rev + 5m Buffer',
+              color: mapped?.highlight === 'rose' ? 'rose' : 'emerald'
+            });
+          } else {
+            blocks.push({
+              time: p.time,
+              title: p.title,
+              tag: p.type === 'sport' ? 'Games' : p.type === 'break' ? 'Rest' : 'Class',
+              color: p.type === 'sport' ? 'amber' : 'indigo'
+            });
+          }
+        });
+      }
+
+      // After-School & Weekend Blocks (Preserving every rule from Master Routine)
+      if (dayName === 'Monday') {
+        blocks.push(
+          { time: '16:45–17:30', title: 'Travel Home & Quick Snack / Settle In', tag: 'Transition', color: 'slate' },
+          { time: '17:30–19:00', title: 'Online Tutoring (At Home — Fixed Commitment)', tag: 'Fixed', color: 'indigo' },
+          { time: '19:00–19:40', title: 'Dinner & Decompress', tag: 'Recovery', color: 'slate' },
+          { time: '19:40–20:45', title: 'Protected Free Time (Lighter Evening)', tag: 'Free Time', color: 'sky' }
+        );
+      } else if (dayName === 'Tuesday') {
+        blocks.push(
+          { time: '17:30–18:00', title: 'Return Home, Food & Decompress', tag: 'Transition', color: 'slate' },
+          { time: '18:00–19:15', title: 'Gym Session A (Split TBD — Lower/Compound Focus)', tag: 'Gym', color: 'amber' },
+          { time: '19:15–19:50', title: 'Dinner & Shower', tag: 'Recovery', color: 'slate' },
+          { time: '19:50–20:40', title: 'Mathematics 50m Block (25m Focus / 5m Break / 20m Focus)', tag: 'Study', color: 'emerald' }
+        );
+      } else if (dayName === 'Wednesday') {
+        const wedMap = {
+          light: { gym: 'Gym Session B (Upper-Body Hypertrophy)', study: 'Economics 50m Block (25m / 5m / 20m)' },
+          moderate: { gym: 'Moderate Rugby (Skip Gym B for Recovery)', study: 'Economics 50m Block (If Energy Allows)' },
+          heavy: { gym: 'Heavy Rugby Session (Replaces Gym B)', study: 'Rest & Recovery (Economics Shifts to Saturday)' }
+        };
+        const cfg = wedMap[state.wedRugbyIntensity] || wedMap.light;
+        blocks.push(
+          { time: '17:30–18:00', title: 'Return Home, Snack & Decompress', tag: 'Transition', color: 'slate' },
+          { time: '18:00–19:15', title: cfg.gym, tag: 'Training', color: 'amber' },
+          { time: '19:15–19:50', title: 'Dinner & Shower', tag: 'Recovery', color: 'slate' },
+          { time: '19:50–20:40', title: cfg.study, tag: 'Study', color: 'emerald' }
+        );
+      } else if (dayName === 'Thursday') {
+        blocks.push(
+          { time: '17:30–17:50', title: 'Return Home & Early Pre-Rugby Meal/Snack', tag: 'Fuel', color: 'slate' },
+          { time: '17:50–18:25', title: 'Change, Kit Prep & Travel to Rugby', tag: 'Transition', color: 'slate' },
+          { time: '18:30–20:00', title: 'Rugby Training (Fixed — No Study, No Gym)', tag: 'Fixed Rugby', color: 'amber' },
+          { time: '20:00–20:55', title: 'Travel Home, Shower, Recovery & Light Meal', tag: 'Recovery', color: 'slate' }
+        );
+      } else if (dayName === 'Friday') {
+        blocks.push(
+          { time: '17:30–18:00', title: 'Return Home, Snack & Decompress', tag: 'Transition', color: 'slate' },
+          {
+            time: '18:00–19:00',
+            title: state.friSatSwapped
+              ? 'Social Plans / Rest (Gym C & Psychology Swapped to Saturday)'
+              : 'Gym Session C OR Psychology 50m Revision',
+            tag: state.friSatSwapped ? 'Social Swap' : 'Flexible',
+            color: state.friSatSwapped ? 'sky' : 'emerald'
+          },
+          { time: '19:00–19:45', title: 'Dinner & Shower', tag: 'Recovery', color: 'slate' },
+          { time: '19:45–20:45', title: 'Free Time / Social Evening Protected', tag: 'Social', color: 'sky' }
+        );
+      } else if (dayName === 'Saturday') {
+        blocks.splice(0, 2, { time: '07:30–08:30', title: 'Wake Up, Breakfast & Hygiene', tag: 'Morning', color: 'slate' });
+        blocks.push(
+          { time: '08:30–09:30', title: 'Morning Free Time', tag: 'Free Time', color: 'sky' },
+          { time: '09:30–10:30', title: 'Mathematics Revision Block', tag: 'Study', color: 'emerald' },
+          { time: '10:45–11:45', title: state.wedRugbyIntensity === 'heavy' ? 'Economics Revision (Moved from Heavy Wed)' : 'Economics Revision Block', tag: 'Study', color: 'emerald' },
+          { time: '12:30–13:15', title: 'Lunch & Recharge', tag: 'Meal', color: 'slate' },
+          { time: '13:15–14:15', title: state.friSatSwapped ? 'Gym Session C (Swapped from Friday)' : 'Gym Session C (If Friday Missed) or Free Time', tag: 'Flexible Gym', color: 'amber' },
+          { time: '15:00–15:50', title: state.friSatSwapped ? 'Psychology Revision (Swapped from Friday)' : 'Psychology Revision & Catch-Up Buffer', tag: 'Study', color: 'emerald' },
+          { time: '15:50–20:45', title: 'Socialising, Hobbies & Free Time', tag: 'Social', color: 'sky' }
+        );
+      } else if (dayName === 'Sunday') {
+        blocks.splice(0, 2, { time: 'Morning', title: 'Pre-Match Carb/Protein Meal (3–4h prior), Travel & Warm-Up', tag: 'Match Prep', color: 'amber' });
+        blocks.push(
+          { time: '~10:30–12:00', title: 'Sunday Rugby Match & Return Home (~12:00 PM Typical Return)', tag: 'Fixed Rugby', color: 'amber' },
+          { time: '12:00–14:00', title: 'Shower, Recovery Meal, Rehydrate & Rest', tag: 'Recovery', color: 'slate' },
+          { time: '14:00–19:30', title: 'Afternoon Free Time + Optional 10m Retrieval per Subject', tag: 'Free Time', color: 'sky' },
+          { time: '19:30–19:50', title: '20-Minute Sunday Weekly Reset (Prep Mon + Update System 2)', tag: 'Reset', color: 'indigo' },
+          { time: '19:50–20:45', title: 'Relax & Wind Down', tag: 'Free Time', color: 'sky' }
+        );
+      }
+
+      // Universal Daily Evening Anchors (Every single day)
+      blocks.push(
+        { time: '20:45–21:00', title: 'Evening Wind-Down & Prep Tomorrow’s Bag/Clothes', tag: 'Anchor', color: 'slate' },
+        { time: '21:00–21:20', title: 'Skincare Routine (15–20 mins Immediately Before Bed)', tag: 'Fixed Care', color: 'indigo' },
+        { time: '21:30', title: 'Lights Out (8h 45m Sleep Target)', tag: 'Sleep', color: 'slate' }
+      );
+
+      return blocks;
+    }
+
+    // =========================================================================
+    // 9. OUTLOOK CALENDAR (.ICS) & JSON BACKUP EXPORTS
+    // =========================================================================
+    function formatICSDate(dateObj, timeHHMM) {
+      const [hh, mm] = timeHHMM.split(':').map(Number);
+      const d = new Date(dateObj);
+      d.setHours(hh, mm, 0, 0);
+      return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSingleAssignmentICS(id) {
+      const a = state.assignments.find(x => x.id === id);
+      if (!a) return;
+      const targetDate = getNextDateForDayName(a.scheduledDay || 'Monday');
+      const [startStr, endStr] = (a.scheduledTime || '09:25–10:15').split('–');
+      const dtStart = formatICSDate(targetDate, startStr);
+      const dtEnd = formatICSDate(targetDate, endStr || '10:15');
+      const desc = `Summary: ${a.summary}\\n\\nStarter (5m): ${a.starter}\\n\\nSteps:\\n${a.steps.join('\\n')}\\n\\nTeams Due: ${a.due}`;
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Master Student OS//EN',
+        'BEGIN:VEVENT',
+        `UID:${a.id}@masterstudentos`,
+        `DTSTAMP:${formatICSDate(new Date(), '08:00')}`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:[${a.subject}] ${a.title}`,
+        `DESCRIPTION:${desc}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      downloadFile(`${a.subject}-${a.title.slice(0, 20).replace(/\s+/g, '_')}.ics`, ics, 'text/calendar;charset=utf-8');
+      showToast('Outlook .ics Ready', 'Open the downloaded .ics file to add it directly to Outlook Calendar.', 'success');
+    }
+
+    function exportAllICS() {
+      const dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const events = [];
+
+      dayOrder.forEach(dayName => {
+        const dateObj = getNextDateForDayName(dayName);
+        const schedule = buildFullDaySchedule(dayName);
+        schedule.forEach((blk, idx) => {
+          const match = blk.time.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
+          if (!match) return;
+          events.push([
+            'BEGIN:VEVENT',
+            `UID:wk-${dayName}-${idx}-${Date.now()}@masterstudentos`,
+            `DTSTAMP:${formatICSDate(new Date(), '08:00')}`,
+            `DTSTART:${formatICSDate(dateObj, match[1])}`,
+            `DTEND:${formatICSDate(dateObj, match[2])}`,
+            `SUMMARY:${blk.title}`,
+            `DESCRIPTION:Tag: ${blk.tag} | Generated by Master Student OS`,
+            'END:VEVENT'
+          ].join('\r\n'));
+        });
+      });
+
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Master Student OS//EN', ...events, 'END:VCALENDAR'].join('\r\n');
+      downloadFile('Master_Student_OS_Week.ics', ics, 'text/calendar;charset=utf-8');
+      showToast('Full Week .ics Downloaded', 'Import this file into Outlook Calendar on your phone or laptop.', 'success');
+    }
+
+    function exportBackupJSON() {
+      downloadFile('Master_Student_OS_Backup.json', JSON.stringify(state, null, 2), 'application/json');
+      showToast('Backup Exported', 'Save this file to OneDrive/iCloud to load on your other device.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          saveState();
+          renderAll();
+          showToast('Backup Restored', 'All assignments, topics, and routine settings synced.', 'success');
+        } catch (err) {
+          showToast('Invalid File', 'Could not read that JSON backup file.', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 10. DATE & UI RENDERING HELPERS
+    // =========================================================================
+    function getFutureDateISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getTodayDayName() {
+      return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()];
+    }
+
+    function getNextDateForDayName(dayName) {
+      const map = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
+      const target = map[dayName] ?? 1;
+      const d = new Date();
+      const diff = (target - d.getDay() + 7) % 7;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition'
+          : 'nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-surface-800 transition';
+      });
+
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold bg-indigo-600 text-white'
+          : 'nav-tab-mobile flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400';
+      });
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleLowEnergy() {
+      state.lowEnergyMode = !state.lowEnergyMode;
+      saveState();
+      renderAll();
+    }
+
+    function updateWedRugby(val) {
+      state.wedRugbyIntensity = val;
+      saveState();
+      renderAll();
+      showToast('Wednesday Updated', 'Routine & Saturday catch-up automatically adjusted.');
+    }
+
+    function toggleFriSatSwap() {
+      state.friSatSwapped = !state.friSatSwapped;
+      saveState();
+      renderAll();
+      showToast(
+        state.friSatSwapped ? 'Friday Social Mode ON' : 'Standard Friday ON',
+        state.friSatSwapped ? 'Friday gym & Psychology moved cleanly to Saturday.' : 'Standard Friday/Saturday balance restored.'
+      );
+    }
+
+    function toggleChecklistItem(listKey, id) {
+      const item = state[listKey]?.find(x => x.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function resetDailyChecklist() {
+      state.dailyChecklist.forEach(i => (i.done = false));
+      saveState();
+      renderAll();
+    }
+
+    function resetSundayChecklist() {
+      state.sundayChecklist.forEach(i => (i.done = false));
+      saveState();
+      renderAll();
+    }
+
+    function incrementWeeklyTracker(id, delta) {
+      const item = state.weeklyTracker.find(x => x.id === id);
+      if (item) {
+        item.count = Math.max(0, item.count + delta);
+        saveState();
+        renderAll();
+      }
+    }
+
+    function resetWeeklyTracker() {
+      state.weeklyTracker.forEach(i => (i.count = 0));
+      saveState();
+      renderAll();
+      showToast('New Week Started', 'Weekly Control Centre counters reset to 0.');
+    }
+
+    // =========================================================================
+    // 11. MAIN RENDER FUNCTIONS
+    // =========================================================================
+    function renderDigest() {
+      const daySelect = document.getElementById('digest-day-select');
+      const selectedDay = daySelect.value;
+      document.getElementById('digest-day-pill').textContent = selectedDay;
+
+      const schedule = buildFullDaySchedule(selectedDay);
+      const activeAssignments = state.assignments.filter(a => !a.done);
+      const revQueue = computeRevisionQueue();
+      const topRev = revQueue[0];
+
+      // Top Card 1: Current / Next Anchor
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      let currentBlock = schedule[0];
+      for (const blk of schedule) {
+        const m = blk.time.match(/(\d{2}):(\d{2})/);
+        if (m && Number(m[1]) * 60 + Number(m[2]) <= nowMins) {
+          currentBlock = blk;
+        }
+      }
+      document.getElementById('digest-current-title').textContent = currentBlock.title;
+      document.getElementById('digest-current-sub').textContent = `Time Window: ${currentBlock.time} • Category: ${currentBlock.tag}`;
+
+      // Top Card 2: System 1 Assignment
+      document.getElementById('digest-assign-count').textContent = `${activeAssignments.length} Active`;
+      if (activeAssignments.length > 0) {
+        const topAsg = activeAssignments[0];
+        document.getElementById('digest-assign-title').textContent = `[${topAsg.subject}] ${topAsg.title}`;
+        document.getElementById('digest-assign-starter').innerHTML = `<strong>5m Starter:</strong> ${escapeHtml(topAsg.starter)}`;
+        document.getElementById('digest-assign-slot').textContent = `Slotted: ${topAsg.scheduledLabel.split('(')[0].trim()} • Due ${topAsg.due}`;
+      } else {
+        document.getElementById('digest-assign-title').textContent = 'Inbox Zero — No Pending Tasks';
+        document.getElementById('digest-assign-starter').textContent = 'Paste any new Microsoft Teams assignment in Tab 2 to auto-schedule it before the deadline.';
+        document.getElementById('digest-assign-slot').textContent = 'Slot: Ready';
+      }
+
+      // Top Card 3: System 2 45m Revision Pick
+      document.getElementById('digest-rev-subject').textContent = `${topRev.subject} (45m Block)`;
+      document.getElementById('digest-rev-topic').textContent = `${topRev.topic} — ${topRev.tag}`;
+      const dayFree = revQueue.find(r => r.day === selectedDay) || revQueue[0];
+      document.getElementById('digest-next-free').textContent = `Next Free: ${dayFree.day} ${dayFree.period} (${dayFree.time})`;
+
+      // Timeline List
+      const tagColors = {
+        emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/20',
+        rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/20',
+        amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/20',
+        indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/20',
+        sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/20',
+        slate: 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20'
+      };
+
+      document.getElementById('digest-timeline-list').innerHTML = schedule.map(blk => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-surface-900/70 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="min-w-0">
+            <div class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">${escapeHtml(blk.time)}</div>
+            <div class="text-sm font-semibold truncate">${escapeHtml(blk.title)}</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${tagColors[blk.color] || tagColors.slate}">
+            ${escapeHtml(blk.tag)}
+          </span>
+        </div>
+      `).join('');
+
+      // Daily Checklist
+      const doneCount = state.dailyChecklist.filter(i => i.done).length;
+      document.querySelector('#tab-digest h3').parentElement.querySelector('h3').textContent = `Daily Essentials (${doneCount}/7)`;
+      document.getElementById('daily-checklist-items').innerHTML = state.dailyChecklist.map(item => `
+        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-surface-900/60 cursor-pointer">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('dailyChecklist', '${item.id}')" class="w-4 h-4 rounded text-indigo-600" />
+          <span class="${item.done ? 'line-through text-slate-400' : ''}">${escapeHtml(item.text)}</span>
+        </label>
+      `).join('');
+
+      // Weekly Tracker
+      document.getElementById('weekly-tracker-list').innerHTML = state.weeklyTracker.map(w => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900/70 border border-slate-200/70 dark:border-slate-700/60 text-xs">
+          <div>
+            <div class="font-bold">${escapeHtml(w.label)}</div>
+            <div class="text-slate-500 dark:text-slate-400">${w.count} / ${w.target} completed</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="incrementWeeklyTracker('${w.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-surface-700 font-bold">-</button>
+            <button onclick="incrementWeeklyTracker('${w.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAssignments() {
+      const container = document.getElementById('assignments-list');
+      document.getElementById('assign-badge-total').textContent = `${state.assignments.filter(a => !a.done).length} Active`;
+
+      if (state.assignments.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
+            <div class="text-2xl">📥</div>
+            <h4 class="font-bold text-sm">No Teams Assignments Tracked Yet</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              Paste your first Microsoft Teams assignment on the left (or click <strong>Load Example</strong>) to generate an ADHD-friendly summary, tiny steps, an automatic timetable slot, and an Outlook .ics export.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.assignments.map(a => `
+        <div class="rounded-2xl bg-white dark:bg-surface-800 border ${a.done ? 'border-slate-200 dark:border-slate-800 opacity-65' : 'border-slate-200 dark:border-slate-700'} p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">${escapeHtml(a.subject)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.type === 'Test' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300' : 'bg-slate-500/10 text-slate-500'}">${escapeHtml(a.type)}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Due: <strong>${escapeHtml(a.due)}</strong></span>
+              </div>
+              <h4 class="font-extrabold text-base mt-1.5 ${a.done ? 'line-through' : ''}">${escapeHtml(a.title)}</h4>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="exportSingleAssignmentICS('${a.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition" title="Export to Outlook Calendar">
+                + Outlook (.ics)
+              </button>
+              <button onclick="toggleAssignmentDone('${a.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-600/25 transition">
+                ${a.done ? 'Undo' : '✓ Done'}
+              </button>
+              <button onclick="deleteAssignment('${a.id}')" class="p-1.5 rounded-xl text-xs text-slate-400 hover:text-rose-500">✕</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-900 dark:text-emerald-200">
+            <strong>📅 Auto-Scheduled Slot:</strong> ${escapeHtml(a.scheduledLabel)}
+          </div>
+
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Plain-English Summary:</strong> ${escapeHtml(a.summary)}
+          </p>
+
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs">
+            <strong>⚡ First 5-Minute Starter:</strong> ${escapeHtml(a.starter)}
+          </div>
+
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Step-by-Step Breakdown:</div>
+            <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-200">
+              ${a.steps.map(st => `<li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">•</span><span>${escapeHtml(st)}</span></li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRevision() {
+      const queue = computeRevisionQueue();
+      const top = queue[0];
+
+      document.getElementById('rev-hero-subject').textContent = `${top.subject} — 45m Session`;
+      document.getElementById('rev-hero-topic').textContent = top.topic;
+      document.getElementById('rev-priority-reason').textContent = top.tag;
+
+      // Render Topic List
+      const topicsEl = document.getElementById('topics-list');
+      if (state.topics.length === 0) {
+        topicsEl.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Starting fresh — add your subjects/topics above whenever you're ready.</p>`;
+      } else {
+        const badgeStyles = {
+          test: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
+          weak: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30',
+          normal: 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20'
+        };
+        const badgeLabels = {
+          test: '🔥 Test / Top Priority',
+          weak: '⚠️ Weak Topic',
+          normal: '🔄 Normal Rotation'
+        };
+
+        topicsEl.innerHTML = state.topics.map(t => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-surface-900 border border-slate-200/70 dark:border-slate-700/60 text-xs">
+            <div class="min-w-0">
+              <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(t.subject)}:</span>
+              <span class="font-medium">${escapeHtml(t.name)}</span>
+              ${t.testDate ? `<span class="ml-1.5 text-[11px] text-amber-500 font-semibold">(Due ${escapeHtml(t.testDate)})</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="cycleTopicStatus('${t.id}')" class="px-2.5 py-1 rounded-lg border font-semibold ${badgeStyles[t.status] || badgeStyles.normal}" title="Click to switch priority level">
+                ${badgeLabels[t.status] || badgeLabels.normal}
+              </button>
+              <button onclick="deleteTopic('${t.id}')" class="p-1 text-slate-400 hover:text-rose-500">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render 10 Weekly 45-Minute Free Period Slots
+      document.getElementById('free-periods-grid').innerHTML = queue.map(slot => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-surface-900 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold">${slot.day} ${slot.period}</span>
+            <span class="font-mono text-slate-500">${slot.time} (45m)</span>
+          </div>
+          <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(slot.subject)}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 truncate">${escapeHtml(slot.topic)}</div>
+          <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">${escapeHtml(slot.tag)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTimetable() {
+      document.getElementById('wed-rugby-select').value = state.wedRugbyIntensity;
+      const swapBtn = document.getElementById('btn-fri-sat-swap');
+      swapBtn.textContent = state.friSatSwapped ? '⇄ Friday Social Mode: ON (Swapped)' : '⇄ Friday Social Mode: Off';
+      swapBtn.className = state.friSatSwapped
+        ? 'px-3 py-2 rounded-xl text-xs font-bold border transition bg-sky-600 text-white border-sky-500'
+        : 'px-3 py-2 rounded-xl text-xs font-bold border transition bg-slate-100 dark:bg-surface-900 border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      document.getElementById('master-week-grid').innerHTML = days.map(day => {
+        const schedule = buildFullDaySchedule(day);
+        return `
+          <div class="rounded-2xl bg-white dark:bg-surface-800 border border-slate-200 dark:border-slate-700/80 p-4 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-700">
+              <h3 class="font-extrabold text-sm">${day}</h3>
+              <span class="text-[11px] text-slate-400">${schedule.length} blocks</span>
+            </div>
+            <div class="space-y-1.5 text-xs flex-1">
+              ${schedule.map(b => `
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-surface-900/75 border border-slate-200/60 dark:border-slate-700/50">
+                  <div class="font-mono text-[10px] text-slate-400">${escapeHtml(b.time)}</div>
+                  <div class="font-semibold leading-snug">${escapeHtml(b.title)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Sunday 20-Min Reset Checklist
+      document.getElementById('sunday-reset-list').innerHTML = state.sundayChecklist.map(item => `
+        <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-surface-900/70 cursor-pointer">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('sundayChecklist', '${item.id}')" class="w-4 h-4 rounded text-indigo-600" />
+          <span class="${item.done ? 'line-through text-slate-400' : ''}">${escapeHtml(item.text)}</span>
+        </label>
+      `).join('');
+    }
+
+    function renderAll() {
+      // Low energy banner & button state
+      const leBanner = document.getElementById('low-energy-banner');
+      const leDot = document.getElementById('low-energy-dot');
+      if (state.lowEnergyMode) {
+        leBanner.classList.remove('hidden');
+        leDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+      } else {
+        leBanner.classList.add('hidden');
+        leDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+
+      renderDigest();
+      renderAssignments();
+      renderRevision();
+      renderTimetable();
+      renderOutlookSyncStatus();
+    }
+
+    function updateClockBar() {
+      const now = new Date();
+      const opts = { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+      document.getElementById('live-clock-bar').textContent = `${now.toLocaleDateString('en-GB', opts)} • Sleep Anchor: 21:30`;
+    }
+
+    // =========================================================================
+    // 12. INITIALISATION ON WINDOW LOAD
+    // =========================================================================
+    window.switchTab = switchTab;
+    window.toggleLowEnergy = toggleLowEnergy;
+    window.exportAllICS = exportAllICS;
+    window.toggleTheme = toggleTheme;
+    window.renderDigest = renderDigest;
+    window.resetDailyChecklist = resetDailyChecklist;
+    window.resetWeeklyTracker = resetWeeklyTracker;
+    window.loadSampleAssignment = loadSampleAssignment;
+    window.processNewAssignment = processNewAssignment;
+    window.connectOutlookAutoSync = connectOutlookAutoSync;
+    window.updateOutlookFilter = updateOutlookFilter;
+    window.updateOutlookClientId = updateOutlookClientId;
+    window.checkOutlookForTeamsEmails = checkOutlookForTeamsEmails;
+    window.simulateIncomingAutomationEmail = simulateIncomingAutomationEmail;
+    window.setTimerMode = setTimerMode;
+    window.toggleTimer = toggleTimer;
+    window.resetTimer = resetTimer;
+    window.generateAIRecallPlan = generateAIRecallPlan;
+    window.addTopic = addTopic;
+    window.updateWedRugby = updateWedRugby;
+    window.toggleFriSatSwap = toggleFriSatSwap;
+    window.resetSundayChecklist = resetSundayChecklist;
+    window.exportBackupJSON = exportBackupJSON;
+    window.importBackupJSON = importBackupJSON;
+
+    window.onload = function () {
+      document.getElementById('digest-day-select').value = getTodayDayName();
+      document.getElementById('assign-due').value = getFutureDateISO(3);
+      switchTab(state.activeTab || 'digest');
+      if (state.outlookSync?.enabled && !outlookPollTimer) {
+        outlookPollTimer = setInterval(() => {
+          checkOutlookForTeamsEmails(true);
+        }, 60000);
+      }
+      renderAll();
+      updateClockBar();
+      setInterval(updateClockBar, 30000);
+    };
+  </script>
+</body>
+</html>
