@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Streamlined" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Streamlined — Student & Gym OS</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            bg: '#0a0a0a',
+            card: '#141414',
+            border: '#262626',
+            ink: '#fafafa',
+            muted: '#a1a1aa',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #0a0a0a;
+      color: #fafafa;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #404040;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.16s ease-out forwards;
+    }
+    input[type="range"] {
+      accent-color: #fafafa;
+    }
+  </style>
+</head>
+<body class="bg-bg text-ink antialiased selection:bg-zinc-700 selection:text-white min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar (Desktop & Mobile Header) -->
+  <header class="sticky top-0 z-30 bg-bg/90 backdrop-blur-md border-b border-border safe-top">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo: Filled Black Star inside White Badge -->
+      <button onclick="switchTab('today')" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
+        <div class="w-8 h-8 rounded-xl bg-white text-black flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1L12 2Z" />
+          </svg>
+        </div>
+        <span class="text-sm font-semibold tracking-tight text-ink">Streamlined</span>
+      </button>
+
+      <!-- Desktop Center Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-card border border-border rounded-xl p-1" id="desktop-nav">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Right Status & Account/Sync Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-card border border-border text-[11px] text-muted" id="sync-badge">
+          <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+          <span id="save-label">Local Only</span>
+        </div>
+        <button onclick="openAccountModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-card border border-border hover:border-zinc-500 text-xs font-medium text-ink transition flex items-center gap-1.5" title="Account & Cloud Sync">
+          <svg class="w-3.5 h-3.5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="account-btn-label">Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-14">
+    <div id="app-root">
+      <!-- Active Tab Rendered Here -->
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-card/95 backdrop-blur-md border-t border-border z-30 safe-bottom" id="mobile-nav">
+    <!-- Populated by JS -->
+  </nav>
+
+  <!-- Floating Rest / Study Countdown Timer -->
+  <div id="floating-timer" class="hidden fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 w-72 bg-white text-black rounded-2xl shadow-2xl border border-zinc-300 overflow-hidden animate-fade">
+    <div class="px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <p id="ft-label" class="text-[10px] font-bold uppercase tracking-wider text-zinc-600 truncate">Rest Timer</p>
+        <p id="ft-time" class="text-xl font-bold tabular-nums leading-tight mt-0.5">02:00</p>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button onclick="toggleTimerPause()" class="w-8 h-8 rounded-xl bg-black/10 hover:bg-black/20 flex items-center justify-center text-xs font-bold transition" title="Pause / Resume">
+          <span id="ft-toggle-icon">II</span>
+        </button>
+        <button onclick="resetTimer()" class="w-8 h-8 rounded-xl bg-black/10 hover:bg-black/20 flex items-center justify-center text-xs font-bold transition" title="Reset Timer">
+          ↺
+        </button>
+        <button onclick="stopTimer()" class="w-8 h-8 rounded-xl bg-black/10 hover:bg-black/20 flex items-center justify-center text-xs font-bold transition" title="Cancel Timer">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-1 bg-black/10">
+      <div id="ft-progress" class="h-full bg-black transition-all duration-300" style="width: 100%"></div>
+    </div>
+  </div>
+
+  <!-- Custom Modal Container -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) closeModal()">
+    <div id="modal-content" class="bg-card border border-border rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-fade">
+      <!-- Modal Body -->
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithCustomToken,
+      signInAnonymously,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS, FIREBASE CONFIG & GYM PROGRAMS
+    // =========================================================================
+    const STORAGE_KEY = 'streamlined_app_state_v3';
+    const SUBJECTS_LIST = ['Economics', 'Maths', 'Psychology', 'Other'];
+    const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.md', '.csv', '.png', '.jpg', '.jpeg', '.webp'];
+    const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'streamlined-app';
+
+    let fbApp = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let syncDebounceTimer = null;
+    let isApplyingRemoteUpdate = false;
+    let syncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'error'
+    let authMode = 'signin';  // 'signin' | 'signup'
+
+    // Initialize Firebase safely if environment config is present
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        fbApp = initializeApp(firebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+      }
+    } catch (e) {
+      fbApp = null;
+      auth = null;
+      db = null;
+    }
+
+    const GYM_PROGRAMS = {
+      term: {
+        name: 'Term-Time Split',
+        frequency: '3 Days / Week',
+        duration: '~50–55 mins / session',
+        restDays: ['Wednesday'],
+        blockedDays: {
+          Monday: 'Tutor',
+          Thursday: 'Training',
+          Sunday: 'Match Day'
+        },
+        splits: [
+          {
+            id: 'term-tue',
+            day: 'Tuesday',
+            title: 'Session A — Upper Power & Aesthetics',
+            duration: '~55m',
+            focus: 'Chest · Back · Shoulders · Arms',
+            exercises: [
+              { id: 't-a1', name: 'Incline DB Press', sets: '3×6–8', restLabel: '2–3m', restSec: 150, tag: 'Aesthetics / Strength' },
+              { id: 't-a2', name: 'Weighted Pull-Ups or Lat Pulldown', sets: '3×6–8', restLabel: '2–3m', restSec: 150, tag: 'V-Taper / Rugby' },
+              { id: 't-a3', name: 'Barbell Overhead Press', sets: '3×6–8', restLabel: '2m', restSec: 120, tag: 'Strength / Shoulders' },
+              { id: 't-a4', name: 'Chest-Supported Row', sets: '3×8–10', restLabel: '90s', restSec: 90, tag: 'Back Thickness' },
+              { id: 't-a5', name: 'Lateral Raises', sets: '3×12–15', restLabel: '60s', restSec: 60, tag: 'Aesthetics' },
+              { id: 't-a6', name: 'Cable Curls + Rope Pushdowns', sets: '2×12–15', restLabel: '60s', restSec: 60, tag: 'Arms' }
+            ]
+          },
+          {
+            id: 'term-fri',
+            day: 'Friday',
+            title: 'Session B — Lower Strength & Rugby Power',
+            duration: '~55m',
+            focus: 'Squats · RDL · Explosive Legs · Core',
+            exercises: [
+              { id: 't-b1', name: 'Box Jumps or Broad Jumps Primer', sets: '3×4', restLabel: '90s', restSec: 90, tag: 'Rugby Explosiveness' },
+              { id: 't-b2', name: 'Back Squat or Trap Bar Deadlift', sets: '3×5', restLabel: '3m', restSec: 180, tag: 'Raw Strength' },
+              { id: 't-b3', name: 'Romanian Deadlift', sets: '3×8–10', restLabel: '2m', restSec: 120, tag: 'Posterior Chain / Sprint' },
+              { id: 't-b4', name: 'Bulgarian Split Squats', sets: '3×8/leg', restLabel: '90s', restSec: 90, tag: 'Rugby Single-Leg Drive' },
+              { id: 't-b5', name: 'Pallof Press / Hanging Leg Raises', sets: '3×12', restLabel: '60s', restSec: 60, tag: 'Anti-Rotation Core' }
+            ]
+          },
+          {
+            id: 'term-sat',
+            day: 'Saturday',
+            title: 'Session C — Upper Hypertrophy & Arms',
+            duration: '~50–55m',
+            focus: 'Pull/Push Volume · Rear Delts · Arms',
+            exercises: [
+              { id: 't-c1', name: 'Flat DB Bench Press', sets: '3×8–10', restLabel: '2m', restSec: 120, tag: 'Chest Volume' },
+              { id: 't-c2', name: 'Seated Cable Row', sets: '3×10–12', restLabel: '90s', restSec: 90, tag: 'Back Thickness' },
+              { id: 't-c3', name: 'Cable Lateral Raises', sets: '3×12–15', restLabel: '60s', restSec: 60, tag: 'V-Taper' },
+              { id: 't-c4', name: 'Face Pulls / Rear Delt Flyes', sets: '3×15', restLabel: '60s', restSec: 60, tag: 'Rear Delts / Armor' },
+              { id: 't-c5', name: 'Incline DB Curls + Overhead Tricep Ext', sets: '3×10–12', restLabel: '60s', restSec: 60, tag: 'Aesthetics / Arms' },
+              { id: 't-c6', name: 'Heavy DB Shrugs', sets: '2×12–15', restLabel: '60s', restSec: 60, tag: 'Rugby Trap Armor' }
+            ]
+          }
+        ]
+      },
+      holiday: {
+        name: 'Holiday Mode Split',
+        frequency: '4 Days / Week (No Sun Match)',
+        duration: '~50–55 mins / session',
+        restDays: ['Monday'],
+        blockedDays: {
+          Thursday: 'Training',
+          Sunday: 'Match Day'
+        },
+        splits: [
+          {
+            id: 'hol-tue',
+            day: 'Tuesday',
+            title: 'Push A — Chest, Shoulders & Triceps',
+            duration: '~55m',
+            focus: 'Upper Chest · Pressing Strength · Delts',
+            exercises: [
+              { id: 'h-p1', name: 'Incline Barbell or DB Press', sets: '3×6–8', restLabel: '2–3m', restSec: 150, tag: 'Aesthetics / Strength' },
+              { id: 'h-p2', name: 'Seated DB Overhead Press', sets: '3×8–10', restLabel: '2m', restSec: 120, tag: 'Shoulders / Rugby' },
+              { id: 'h-p3', name: 'Weighted Dips or Cable Flyes', sets: '3×10–12', restLabel: '90s', restSec: 90, tag: 'Chest Hypertrophy' },
+              { id: 'h-p4', name: 'Cable Lateral Raises', sets: '4×12–15', restLabel: '60s', restSec: 60, tag: 'V-Taper' },
+              { id: 'h-p5', name: 'Overhead Cable Tricep Extension', sets: '3×10–12', restLabel: '60s', restSec: 60, tag: 'Arms' }
+            ]
+          },
+          {
+            id: 'hol-wed',
+            day: 'Wednesday',
+            title: 'Pull A — Back Width, Thickness & Biceps',
+            duration: '~55m',
+            focus: 'Weighted Pulls · Rows · Rear Delts · Biceps',
+            exercises: [
+              { id: 'h-u1', name: 'Weighted Pull-Ups or Lat Pulldown', sets: '3×6–8', restLabel: '2–3m', restSec: 150, tag: 'V-Taper / Strength' },
+              { id: 'h-u2', name: 'Chest-Supported Row', sets: '3×8–10', restLabel: '2m', restSec: 120, tag: 'Back Thickness' },
+              { id: 'h-u3', name: 'Single-Arm Cable Lat Row', sets: '3×10–12', restLabel: '90s', restSec: 90, tag: 'Aesthetics' },
+              { id: 'h-u4', name: 'Face Pulls / Rear Delt Flyes', sets: '3×15', restLabel: '60s', restSec: 60, tag: 'Rugby Shoulder Armor' },
+              { id: 'h-u5', name: 'Incline DB Curls + Hammer Curls', sets: '3×10–12', restLabel: '60s', restSec: 60, tag: 'Arms / Forearms' }
+            ]
+          },
+          {
+            id: 'hol-fri',
+            day: 'Friday',
+            title: 'Legs — Lower Strength & Rugby Power',
+            duration: '~55m',
+            focus: 'Explosive Power · Squats · Posterior Chain',
+            exercises: [
+              { id: 'h-l1', name: 'Box Jumps or Broad Jumps Primer', sets: '3×4', restLabel: '90s', restSec: 90, tag: 'Rugby Explosiveness' },
+              { id: 'h-l2', name: 'Back Squat or Trap Bar Deadlift', sets: '3×5', restLabel: '3m', restSec: 180, tag: 'Raw Strength' },
+              { id: 'h-l3', name: 'Romanian Deadlift', sets: '3×8–10', restLabel: '2m', restSec: 120, tag: 'Hamstrings / Sprint' },
+              { id: 'h-l4', name: 'Bulgarian Split Squats', sets: '3×8/leg', restLabel: '90s', restSec: 90, tag: 'Single-Leg Drive' },
+              { id: 'h-l5', name: 'Standing Calf Raises + Pallof Press', sets: '3×12–15', restLabel: '60s', restSec: 60, tag: 'Core / Ankle Stability' }
+            ]
+          },
+          {
+            id: 'hol-sat',
+            day: 'Saturday',
+            title: 'Upper Hypertrophy, Arms & Core',
+            duration: '~50–55m',
+            focus: 'Aesthetics Volume · Traps · Arms · Core',
+            exercises: [
+              { id: 'h-h1', name: 'Flat DB Bench Press', sets: '3×8–10', restLabel: '2m', restSec: 120, tag: 'Chest Volume' },
+              { id: 'h-h2', name: 'Seated Cable Row', sets: '3×10–12', restLabel: '90s', restSec: 90, tag: 'Back Thickness' },
+              { id: 'h-h3', name: 'Lateral Raises', sets: '4×12–15', restLabel: '60s', restSec: 60, tag: 'V-Taper' },
+              { id: 'h-h4', name: 'EZ-Bar Curls + Rope Pushdowns', sets: '3×10–12', restLabel: '60s', restSec: 60, tag: 'Arms' },
+              { id: 'h-h5', name: 'Heavy DB Shrugs', sets: '2×12–15', restLabel: '60s', restSec: 60, tag: 'Rugby Trap Armor' },
+              { id: 'h-h6', name: 'Hanging Leg Raises', sets: '3×12–15', restLabel: '60s', restSec: 60, tag: 'Core / Aesthetics' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. HELPERS & UTILITIES
+    // =========================================================================
+    function uid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysLocal(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return getLocalDateStr(dt);
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function getTodayWeekdayName() {
+      const map = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      return map[new Date().getDay()];
+    }
+
+    function formatMins(totalMins) {
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      if (h === 0) return `${m}m`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl animate-fade ${
+        type === 'error'
+          ? 'bg-zinc-900 border-zinc-500 text-white'
+          : 'bg-white text-black border-zinc-200'
+      }`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const content = document.getElementById('modal-content');
+      if (!overlay || !content) return;
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+    }
+
+    window.closeModal = function() {
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT, LOCAL STORAGE & CLOUD SYNC
+    // =========================================================================
+    function getDefaultState() {
+      const today = getLocalDateStr();
+      return {
+        holidayMode: false,
+        updatedAt: Date.now(),
+        routine: [
+          { id: 'r1', time: '06:30', task: 'Wake up, hydrate & morning prep', done: false },
+          { id: 'r2', time: '17:30', task: 'Decompress & snack after school', done: false },
+          { id: 'r3', time: '19:30', task: 'Review weak mistakes & prep bag', done: false },
+          { id: 'r4', time: '21:15', task: 'Skincare & wind-down for sleep', done: false }
+        ],
+        gym: {
+          checked: {},
+          weights: {},
+          scheduleOverrides: { term: {}, holiday: {} }
+        },
+        assignments: [],
+        topics: [
+          { id: 'tp1', subject: 'Maths', title: 'Differentiation & Chain Rule' },
+          { id: 'tp2', subject: 'Economics', title: 'AD/AS & Macroeconomic Policy' },
+          { id: 'tp3', subject: 'Psychology', title: 'Memory Models & AO3 Evaluation' }
+        ],
+        mistakes: [],
+        timetable: {
+          startDate: today,
+          endDate: addDaysLocal(today, 6),
+          selectedDate: today,
+          defaultMinutes: 90,
+          subjectFilter: 'All',
+          days: {}
+        }
+      };
+    }
+
+    function mergeState(raw) {
+      const def = getDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+      return {
+        ...def,
+        ...raw,
+        gym: {
+          checked: { ...(raw.gym?.checked || {}) },
+          weights: { ...(raw.gym?.weights || {}) },
+          scheduleOverrides: {
+            term: { ...(raw.gym?.scheduleOverrides?.term || {}) },
+            holiday: { ...(raw.gym?.scheduleOverrides?.holiday || {}) }
+          }
+        },
+        timetable: {
+          ...def.timetable,
+          ...(raw.timetable || {}),
+          days: { ...(raw.timetable?.days || {}) }
+        },
+        routine: Array.isArray(raw.routine) ? raw.routine : def.routine,
+        assignments: Array.isArray(raw.assignments) ? raw.assignments : [],
+        topics: Array.isArray(raw.topics) ? raw.topics : def.topics,
+        mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return mergeState(JSON.parse(raw));
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'today';
+
+    const ui = {
+      draftScreenshots: [],
+      draftFiles: [],
+      draftSubject: 'Maths',
+      draftDueDate: '',
+      draftNotes: '',
+      aiLoading: false,
+      expandedAssignments: {},
+      mistakeStatusFilter: 'active',
+      mistakeSubjectFilter: 'All',
+      showTodayRoutine: true,
+      showTodayRevision: true
+    };
+    window.ui = ui;
+
+    function updateSyncBadgeUI() {
+      const dot = document.getElementById('save-dot');
+      const label = document.getElementById('save-label');
+      const acctLabel = document.getElementById('account-btn-label');
+      const signedIn = currentUser && !currentUser.isAnonymous;
+
+      if (acctLabel) {
+        acctLabel.textContent = signedIn ? (currentUser.email ? currentUser.email.split('@')[0].slice(0, 14) : 'Account') : 'Sign In';
+      }
+      if (!dot || !label) return;
+
+      if (syncStatus === 'syncing') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-white animate-pulse';
+        label.textContent = 'Saving...';
+      } else if (syncStatus === 'synced' && signedIn) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-white';
+        label.textContent = 'Cloud Synced';
+      } else if (syncStatus === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400';
+        label.textContent = 'Saved Locally';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500';
+        label.textContent = 'Local Only';
+      }
+    }
+
+    function buildCloudSafePayload(st) {
+      const clone = JSON.parse(JSON.stringify(st));
+      // Strip any raw base64 screenshots if ever stored to stay well under Firestore 1MB limit
+      if (Array.isArray(clone.assignments)) {
+        clone.assignments = clone.assignments.map(a => ({
+          ...a,
+          screenshots: []
+        }));
+      }
+      return clone;
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Local storage full — export a JSON backup.', 'error');
+      }
+
+      if (db && currentUser && !currentUser.isAnonymous && !isApplyingRemoteUpdate) {
+        syncStatus = 'syncing';
+        updateSyncBadgeUI();
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(async () => {
+          try {
+            const payload = buildCloudSafePayload(state);
+            const approxBytes = new Blob([JSON.stringify(payload)]).size;
+            if (approxBytes > 900_000) {
+              syncStatus = 'error';
+              updateSyncBadgeUI();
+              showToast('Cloud payload near 1MB limit. Saved locally.', 'error');
+              return;
+            }
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'streamlined', 'state');
+            await setDoc(ref, payload, { merge: true });
+            syncStatus = 'synced';
+            updateSyncBadgeUI();
+          } catch (err) {
+            syncStatus = 'error';
+            updateSyncBadgeUI();
+          }
+        }, 600);
+      } else {
+        const dot = document.getElementById('save-dot');
+        if (dot) {
+          dot.classList.add('bg-white');
+          setTimeout(() => updateSyncBadgeUI(), 450);
+        }
+      }
+    }
+
+    function attachCloudListener(user) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      if (!db || !user || user.isAnonymous) {
+        syncStatus = 'local';
+        updateSyncBadgeUI();
+        return;
+      }
+
+      const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'streamlined', 'state');
+      unsubscribeSnapshot = onSnapshot(ref, async (snap) => {
+        if (!snap.exists()) {
+          // First sign-in: push local state up
+          try {
+            await setDoc(ref, buildCloudSafePayload(state), { merge: true });
+            syncStatus = 'synced';
+            updateSyncBadgeUI();
+          } catch (e) {
+            syncStatus = 'error';
+            updateSyncBadgeUI();
+          }
+          return;
+        }
+        const remote = snap.data();
+        if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+          isApplyingRemoteUpdate = true;
+          state = mergeState(remote);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          isApplyingRemoteUpdate = false;
+          render();
+        }
+        syncStatus = 'synced';
+        updateSyncBadgeUI();
+      }, () => {
+        syncStatus = 'error';
+        updateSyncBadgeUI();
+      });
+    }
+
+    function initAuth() {
+      if (!auth) {
+        updateSyncBadgeUI();
+        return;
+      }
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        updateSyncBadgeUI();
+        attachCloudListener(user);
+      });
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 4. GYM SCHEDULE HELPERS (DYNAMIC BLOCKED DAYS & ADAPT WEEK)
+    // =========================================================================
+    function getActiveGymProgram() {
+      return state.holidayMode ? GYM_PROGRAMS.holiday : GYM_PROGRAMS.term;
+    }
+
+    function getBlockedDays() {
+      return getActiveGymProgram().blockedDays || {};
+    }
+
+    function getActiveGymModeKey() {
+      return state.holidayMode ? 'holiday' : 'term';
+    }
+
+    function getEffectiveSplits() {
+      const program = getActiveGymProgram();
+      const modeKey = getActiveGymModeKey();
+      const overrides = state.gym?.scheduleOverrides?.[modeKey] || {};
+      return program.splits.map(s => {
+        const overriddenDay = overrides[s.id];
+        return {
+          ...s,
+          defaultDay: s.day,
+          day: overriddenDay || s.day,
+          isAdapted: Boolean(overriddenDay && overriddenDay !== s.day)
+        };
+      });
+    }
+
+    function hasGymOverrides() {
+      const modeKey = getActiveGymModeKey();
+      const overrides = state.gym?.scheduleOverrides?.[modeKey] || {};
+      return Object.keys(overrides).length > 0;
+    }
+
+    function getSplitForDay(weekday) {
+      return getEffectiveSplits().find(s => s.day === weekday) || null;
+    }
+
+    // =========================================================================
+    // 5. FLOATING COUNTDOWN TIMER WITH WEB AUDIO BEEP
+    // =========================================================================
+    let timerState = {
+      label: 'Rest Timer',
+      totalSec: 120,
+      remainingSec: 120,
+      paused: false,
+      intervalId: null
+    };
+
+    function playTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function renderFloatingTimer() {
+      const box = document.getElementById('floating-timer');
+      const lbl = document.getElementById('ft-label');
+      const timeEl = document.getElementById('ft-time');
+      const iconEl = document.getElementById('ft-toggle-icon');
+      const progEl = document.getElementById('ft-progress');
+      if (!box) return;
+
+      const mins = String(Math.floor(timerState.remainingSec / 60)).padStart(2, '0');
+      const secs = String(timerState.remainingSec % 60).padStart(2, '0');
+      lbl.textContent = timerState.label;
+      timeEl.textContent = `${mins}:${secs}`;
+      iconEl.textContent = timerState.paused ? '▶' : 'II';
+      const pct = timerState.totalSec > 0 ? Math.max(0, (timerState.remainingSec / timerState.totalSec) * 100) : 0;
+      progEl.style.width = `${pct}%`;
+    }
+
+    window.startCountdown = function(label, seconds) {
+      clearInterval(timerState.intervalId);
+      timerState = {
+        label,
+        totalSec: Math.max(1, seconds),
+        remainingSec: Math.max(1, seconds),
+        paused: false,
+        intervalId: null
+      };
+      document.getElementById('floating-timer')?.classList.remove('hidden');
+      renderFloatingTimer();
+
+      timerState.intervalId = setInterval(() => {
+        if (timerState.paused) return;
+        timerState.remainingSec--;
+        renderFloatingTimer();
+        if (timerState.remainingSec <= 0) {
+          clearInterval(timerState.intervalId);
+          timerState.intervalId = null;
+          playTimerBeep();
+          showToast(`${timerState.label} complete!`);
+          setTimeout(() => {
+            if (!timerState.intervalId && timerState.remainingSec <= 0) {
+              document.getElementById('floating-timer')?.classList.add('hidden');
+            }
+          }, 1500);
+        }
+      }, 1000);
+    };
+
+    window.toggleTimerPause = function() {
+      timerState.paused = !timerState.paused;
+      renderFloatingTimer();
+    };
+
+    window.resetTimer = function() {
+      timerState.remainingSec = timerState.totalSec;
+      timerState.paused = false;
+      renderFloatingTimer();
+    };
+
+    window.stopTimer = function() {
+      clearInterval(timerState.intervalId);
+      timerState.intervalId = null;
+      document.getElementById('floating-timer')?.classList.add('hidden');
+    };
+
+    // =========================================================================
+    // 6. REVISION TIMETABLE GENERATOR (ADAPTABLE + MISTAKES INTEGRATION)
+    // =========================================================================
+    function buildDaySchedule(targetMinutes = 90, dayOffset = 0, subjectFilter = 'All') {
+      const blocks = [];
+      const activeMistakes = state.mistakes.filter(m => {
+        const st = m.status || (m.mastered ? 'Mastered' : 'Weak');
+        const subOk = subjectFilter === 'All' || m.subject === subjectFilter;
+        return st !== 'Mastered' && subOk;
+      });
+
+      const filteredTopics = state.topics.filter(t => subjectFilter === 'All' || t.subject === subjectFilter);
+      const topicPool = filteredTopics.length ? filteredTopics : [
+        { id: 'def1', subject: subjectFilter === 'All' ? 'Maths' : subjectFilter, title: 'Active Recall & Past Paper Questions' },
+        { id: 'def2', subject: subjectFilter === 'All' ? 'Economics' : subjectFilter, title: 'Essay Structure & Diagrams' },
+        { id: 'def3', subject: subjectFilter === 'All' ? 'Psychology' : subjectFilter, title: 'Research Methods & AO3 Evaluation' }
+      ];
+
+      let remainingStudy = Math.max(30, Number(targetMinutes) || 90);
+      let blockIdx = 0;
+
+      // 1. Inject a Weak Area Drill first if active mistakes exist
+      if (activeMistakes.length > 0 && remainingStudy >= 30) {
+        const drillDur = remainingStudy <= 45 ? 15 : 20;
+        const m = activeMistakes[dayOffset % activeMistakes.length];
+        blocks.push({
+          id: uid(),
+          kind: 'drill',
+          subject: m.subject,
+          topic: `Mistake Drill: ${m.topic}`,
+          detail: m.fix ? `Fix: ${m.fix}` : m.wrong,
+          duration: drillDur,
+          source: 'Mistakes Logger',
+          completed: false
+        });
+        remainingStudy -= drillDur;
+        if (remainingStudy > 0) {
+          blocks.push({
+            id: uid(),
+            kind: 'break',
+            topic: 'Short Reset & Water',
+            duration: 5
+          });
+        }
+      }
+
+      // 2. Fill remaining study time with 25–40m focused blocks + 5–10m breaks
+      while (remainingStudy > 0) {
+        const chunk = remainingStudy >= 65 ? 35 : (remainingStudy >= 40 ? 30 : remainingStudy);
+        const tp = topicPool[(dayOffset + blockIdx) % topicPool.length];
+        blocks.push({
+          id: uid(),
+          kind: 'study',
+          subject: tp.subject,
+          topic: tp.title,
+          detail: '5m recall → active practice → self-mark',
+          duration: chunk,
+          source: tp.source || 'Topic Pool',
+          completed: false
+        });
+        remainingStudy -= chunk;
+        blockIdx++;
+
+        if (remainingStudy > 0) {
+          blocks.push({
+            id: uid(),
+            kind: 'break',
+            topic: blockIdx % 2 === 0 ? 'Screen-Free Recharge' : 'Stretch & Hydrate',
+            duration: chunk >= 35 ? 10 : 5
+          });
+        }
+      }
+
+      return { targetMinutes, blocks };
+    }
+
+    function ensureDayPlan(dateStr) {
+      if (!state.timetable.days[dateStr] || !Array.isArray(state.timetable.days[dateStr].blocks)) {
+        const defaultMins = state.timetable.defaultMinutes || 90;
+        state.timetable.days[dateStr] = buildDaySchedule(defaultMins, 0, state.timetable.subjectFilter || 'All');
+      }
+      return state.timetable.days[dateStr];
+    }
+
+    window.rebuildDateRangeSchedule = function() {
+      const start = state.timetable.startDate || getLocalDateStr();
+      const end = state.timetable.endDate || addDaysLocal(start, 6);
+      if (end < start) {
+        showToast('End date must be on or after start date.', 'error');
+        return;
+      }
+      let cursor = start;
+      let idx = 0;
+      while (cursor <= end && idx < 60) {
+        const mins = state.timetable.days[cursor]?.targetMinutes || state.timetable.defaultMinutes || 90;
+        state.timetable.days[cursor] = buildDaySchedule(mins, idx, state.timetable.subjectFilter || 'All');
+        cursor = addDaysLocal(cursor, 1);
+        idx++;
+      }
+      state.timetable.selectedDate = start;
+      saveState();
+      showToast(`Generated ${idx}-day Holiday Revision Plan.`);
+      render();
+    };
+
+    // =========================================================================
+    // 7. TEAMS AI (SCREENSHOT PASTE + FILE DROP + SMART ANALYSIS)
+    // =========================================================================
+    function addScreenshotFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      if (file.size > MAX_FILE_BYTES) {
+        showToast('Image exceeds 10MB limit.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        ui.draftScreenshots.push({
+          id: uid(),
+          name: file.name || `screenshot-${ui.draftScreenshots.length + 1}.png`,
+          mimeType: file.type || 'image/png',
+          dataUrl: e.target.result
+        });
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.handleTeamsScreenshots = function(fileList) {
+      Array.from(fileList || []).forEach(addScreenshotFile);
+    };
+
+    window.handleTeamsAttachments = function(fileList) {
+      Array.from(fileList || []).forEach(file => {
+        const lower = (file.name || '').toLowerCase();
+        const dotIdx = lower.lastIndexOf('.');
+        const ext = dotIdx !== -1 ? lower.slice(dotIdx) : '';
+        if (!ALLOWED_EXTENSIONS.includes(ext)) {
+          showToast(`Unsupported file type: ${file.name}`, 'error');
+          return;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          showToast(`File too large (max 10MB): ${file.name}`, 'error');
+          return;
+        }
+        const entry = { id: uid(), name: file.name, size: file.size, textSnippet: '' };
+        if (ext === '.txt' || ext === '.md' || ext === '.csv') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            entry.textSnippet = String(ev.target.result || '').slice(0, 1500);
+          };
+          reader.readAsText(file);
+        }
+        ui.draftFiles.push(entry);
+      });
+      render();
+    };
+
+    window.pasteTeamsClipboard = async function() {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          showToast('Use Ctrl+V / Cmd+V anywhere on this page to paste screenshots.');
+          return;
+        }
+        const items = await navigator.clipboard.read();
+        let found = 0;
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            addScreenshotFile(new File([blob], `clipboard-${Date.now()}.png`, { type: imgType }));
+            found++;
+          }
+        }
+        if (!found) showToast('No image found in clipboard. Copy a screenshot first.');
+      } catch (e) {
+        showToast('Press Ctrl+V / Cmd+V to paste directly from your clipboard.');
+      }
+    };
+
+    document.addEventListener('paste', (e) => {
+      if (activeTab !== 'teams') return;
+      const items = Array.from(e.clipboardData?.items || []);
+      const imgItems = items.filter(i => i.type.startsWith('image/'));
+      if (imgItems.length) {
+        e.preventDefault();
+        imgItems.forEach(item => addScreenshotFile(item.getAsFile()));
+        showToast(`Pasted ${imgItems.length} screenshot${imgItems.length > 1 ? 's' : ''}.`);
+      }
+    });
+
+    function integrateTopicsIntoPool(subject, topics, sourceTitle) {
+      (topics || []).forEach(t => {
+        const clean = String(t || '').trim();
+        if (!clean) return;
+        const exists = state.topics.some(x => x.title.toLowerCase() === clean.toLowerCase() && x.subject === subject);
+        if (!exists) {
+          state.topics.unshift({ id: uid(), subject, title: clean, source: `Teams: ${sourceTitle}` });
+        }
+      });
+    }
+
+    window.pushAssignmentTopicsToTimetable = function(aId) {
+      const a = state.assignments.find(x => x.id === aId);
+      if (!a) return;
+      integrateTopicsIntoPool(a.subject, a.topics, a.title);
+      const todayStr = getLocalDateStr();
+      const mins = state.timetable.days[todayStr]?.targetMinutes || state.timetable.defaultMinutes || 90;
+      state.timetable.days[todayStr] = buildDaySchedule(mins, 0, state.timetable.subjectFilter || 'All');
+      saveState();
+      showToast('Topics pushed into Revision Timetable.');
+      render();
+    };
+
+    window.saveManualAssignment = function() {
+      const subject = ui.draftSubject || 'Maths';
+      const notes = ui.draftNotes.trim();
+      const fileNames = ui.draftFiles.map(f => f.name);
+      if (!notes && ui.draftScreenshots.length === 0 && fileNames.length === 0) {
+        showToast('Add a screenshot, file, or quick note first.', 'error');
+        return;
+      }
+      const title = notes ? notes.slice(0, 64) : (fileNames[0] || `${subject} Assignment`);
+      const summary = notes || `Saved ${ui.draftScreenshots.length} screenshot(s) and ${fileNames.length} attachment(s) for ${subject}.`;
+      const topics = [title];
+      const assignment = {
+        id: uid(),
+        subject,
+        title,
+        dueDate: ui.draftDueDate || '',
+        summary,
+        instructions: [
+          { id: uid(), text: 'Review assignment screenshots and attached files', done: false },
+          { id: uid(), text: 'Draft main answers / working out', done: false },
+          { id: uid(), text: 'Check against mark scheme & submit on Teams', done: false }
+        ],
+        topics,
+        files: fileNames,
+        createdAt: Date.now()
+      };
+      state.assignments.unshift(assignment);
+      integrateTopicsIntoPool(subject, topics, title);
+      ui.draftScreenshots = [];
+      ui.draftFiles = [];
+      ui.draftNotes = '';
+      ui.draftDueDate = '';
+      saveState();
+      showToast('Assignment saved & topics added to Revision.');
+      render();
+    };
+
+    window.analyzeTeamsWithAI = async function() {
+      if (ui.draftScreenshots.length === 0 && ui.draftFiles.length === 0 && !ui.draftNotes.trim()) {
+        showToast('Paste a screenshot, drop a file, or add notes first.', 'error');
+        return;
+      }
+      ui.aiLoading = true;
+      render();
+
+      const subject = ui.draftSubject || 'Maths';
+      const fileNames = ui.draftFiles.map(f => f.name);
+      const fileSnippets = ui.draftFiles.map(f => f.textSnippet).filter(Boolean).join('\n').slice(0, 2000);
+      const userNotes = ui.draftNotes.trim();
+
+      let parsed = null;
+      const apiKey = typeof __gemini_api_key !== 'undefined' ? __gemini_api_key : '';
+
+      if (apiKey) {
+        try {
+          const parts = [
+            {
+              text: `You are a concise A-Level study assistant. Analyze the provided assignment screenshots, attached filenames (${fileNames.join(', ') || 'none'}), file excerpts (${fileSnippets || 'none'}), and notes (${userNotes || 'none'}) for subject "${subject}". Return strictly valid JSON with keys: "title" (string), "summary" (2 concise sentences), "instructions" (array of 3 to 5 clear action steps), and "topics" (array of 2 to 4 revision topic strings).`
+            }
+          ];
+          ui.draftScreenshots.slice(0, 3).forEach(sc => {
+            const base64 = sc.dataUrl.split(',')[1];
+            if (base64) {
+              parts.push({ inlineData: { mimeType: sc.mimeType, data: base64 } });
+            }
+          });
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            parsed = JSON.parse(txt);
+          }
+        } catch (e) {
+          parsed = null;
+        }
+      }
+
+      // Smart local fallback when offline or without an API key
+      if (!parsed || typeof parsed !== 'object') {
+        const baseTitle = userNotes
+          ? userNotes.slice(0, 60)
+          : (fileNames[0] ? fileNames[0].replace(/\.[^.]+$/, '') : `${subject} Teams Assignment`);
+        parsed = {
+          title: baseTitle,
+          summary: `Structured ${subject} assignment breakdown generated from ${ui.draftScreenshots.length} screenshot(s) and ${fileNames.length} attached file(s). Focus on completing the checklist in 25–35m blocks and feeding the key topics into your Revision Timetable.`,
+          instructions: [
+            'Read the full prompt and highlight command words & mark allocation',
+            fileNames.length ? `Extract key data/questions from ${fileNames.slice(0, 2).join(', ')}` : 'Outline key formulas, theories, or essay points',
+            'Complete first draft under timed conditions',
+            'Self-mark, log any weak areas in Mistakes, and submit on Teams'
+          ],
+          topics: [
+            baseTitle,
+            `${subject}: Exam Technique & Active Recall`
+          ]
+        };
+      }
+
+      const assignment = {
+        id: uid(),
+        subject,
+        title: String(parsed.title || `${subject} Assignment`),
+        dueDate: ui.draftDueDate || '',
+        summary: String(parsed.summary || ''),
+        instructions: (Array.isArray(parsed.instructions) ? parsed.instructions : []).map(step => ({
+          id: uid(),
+          text: String(step),
+          done: false
+        })),
+        topics: Array.isArray(parsed.topics) ? parsed.topics.map(String) : [],
+        files: fileNames,
+        createdAt: Date.now()
+      };
+
+      state.assignments.unshift(assignment);
+      integrateTopicsIntoPool(subject, assignment.topics, assignment.title);
+
+      ui.draftScreenshots = [];
+      ui.draftFiles = [];
+      ui.draftNotes = '';
+      ui.draftDueDate = '';
+      ui.aiLoading = false;
+      saveState();
+      showToast('AI summary & revision topics generated.');
+      render();
+    };
+
+    // =========================================================================
+    // 8. NAVIGATION
+    // =========================================================================
+    const NAV_TABS = [
+      { id: 'today', label: 'Today' },
+      { id: 'gym', label: 'Gym' },
+      { id: 'teams', label: 'Teams AI' },
+      { id: 'timetable', label: 'Revision' },
+      { id: 'mistakes', label: 'Mistakes' }
+    ];
+
+    window.switchTab = function(tabId) {
+      activeTab = tabId;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderNav() {
+      const desktop = document.getElementById('desktop-nav');
+      const mobile = document.getElementById('mobile-nav');
+      if (desktop) {
+        desktop.innerHTML = NAV_TABS.map(t => `
+          <button onclick="switchTab('${t.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
+            activeTab === t.id ? 'bg-white text-black font-semibold' : 'text-muted hover:text-ink'
+          }">${t.label}</button>
+        `).join('');
+      }
+      if (mobile) {
+        mobile.innerHTML = `
+          <div class="grid grid-cols-5 px-2 py-2 gap-1">
+            ${NAV_TABS.map(t => `
+              <button onclick="switchTab('${t.id}')" class="min-h-[42px] rounded-xl text-[11px] font-medium flex items-center justify-center transition ${
+                activeTab === t.id ? 'bg-white text-black font-semibold' : 'text-muted'
+              }">${t.label}</button>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. TAB 1: TODAY DASHBOARD
+    // =========================================================================
+    function renderTodayTab() {
+      const todayStr = getLocalDateStr();
+      const todayWeekday = getTodayWeekdayName();
+      const activeProgram = getActiveGymProgram();
+      const todaySplit = getSplitForDay(todayWeekday);
+      const blockedReason = getBlockedDays()[todayWeekday] || '';
+
+      const todayPlan = ensureDayPlan(todayStr);
+      const studyBlocks = todayPlan.blocks.filter(b => b.kind !== 'break');
+      const completedStudy = studyBlocks.filter(b => b.completed).length;
+      const activeMistakes = state.mistakes.filter(m => (m.status || (m.mastered ? 'Mastered' : 'Weak')) !== 'Mastered');
+      const doneRoutine = state.routine.filter(r => r.done).length;
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-muted">${formatDisplayDate(todayStr)} · ${todayWeekday}</p>
+              <h1 class="text-2xl font-semibold tracking-tight mt-0.5">Today</h1>
+            </div>
+            <button onclick="toggleHolidayMode()" class="min-h-[40px] px-4 rounded-xl border text-xs font-semibold transition self-start sm:self-auto ${
+              state.holidayMode
+                ? 'bg-white text-black border-white hover:bg-zinc-200'
+                : 'bg-card border-border text-ink hover:border-zinc-500'
+            }">
+              Holiday Mode: ${state.holidayMode ? 'ON (4d Gym)' : 'OFF (3d Gym)'}
+            </button>
+          </div>
+
+          <!-- Top Summary Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Today's Gym Card -->
+            <div class="bg-card border border-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Today's Training</span>
+                  <span class="px-2 py-0.5 rounded-md bg-zinc-800 text-[10px] font-medium text-zinc-200">${activeProgram.name}</span>
+                </div>
+                ${blockedReason ? `
+                  <h2 class="text-lg font-semibold mt-2">${esc(blockedReason)} Day — No Gym</h2>
+                  <p class="text-xs text-muted mt-1">Protected on your weekly schedule. Focus on recovery, hydration, and sleep.</p>
+                ` : todaySplit ? `
+                  <h2 class="text-lg font-semibold mt-2">${esc(todaySplit.title)}</h2>
+                  <p class="text-xs text-muted mt-1">${esc(todaySplit.focus)} · ${esc(todaySplit.duration)}</p>
+                ` : `
+                  <h2 class="text-lg font-semibold mt-2">Rest & Recovery Day</h2>
+                  <p class="text-xs text-muted mt-1">No gym scheduled today. Keep protein high and hit your sleep target.</p>
+                `}
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="switchTab('gym')" class="min-h-[38px] px-4 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                  Open Gym Tab
+                </button>
+                <button onclick="openAdaptWeekModal()" class="min-h-[38px] px-3.5 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs text-muted hover:text-ink transition">
+                  Adapt Week
+                </button>
+              </div>
+            </div>
+
+            <!-- Today's Revision Snapshot -->
+            <div class="bg-card border border-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Revision Target</span>
+                  <span class="text-xs font-mono text-muted">${completedStudy}/${studyBlocks.length} blocks</span>
+                </div>
+                <h2 class="text-lg font-semibold mt-2">${formatMins(todayPlan.targetMinutes)} Planned Today</h2>
+                <p class="text-xs text-muted mt-1">
+                  ${activeMistakes.length > 0
+                    ? `${activeMistakes.length} active weak area${activeMistakes.length > 1 ? 's' : ''} woven into your sessions.`
+                    : 'All logged mistakes are mastered. Focused on core topics.'}
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="switchTab('timetable')" class="min-h-[38px] px-4 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                  Open Revision
+                </button>
+                <button onclick="switchTab('mistakes')" class="min-h-[38px] px-3.5 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs text-muted hover:text-ink transition">
+                  Log Mistake
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Routine Checklist -->
+          <div class="bg-card border border-border rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-semibold">Daily Routine</h2>
+                <span class="text-xs text-muted">${doneRoutine}/${state.routine.length}</span>
+              </div>
+              <button onclick="resetDailyRoutine()" class="text-xs text-muted hover:text-ink transition">Reset</button>
+            </div>
+            <div class="space-y-2">
+              ${state.routine.map(r => `
+                <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-bg border border-border">
+                  <label class="flex items-center gap-3 flex-1 cursor-pointer">
+                    <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleRoutineItem('${r.id}')" class="w-4 h-4 rounded accent-white shrink-0" />
+                    <span class="text-xs font-mono text-muted shrink-0">${esc(r.time)}</span>
+                    <span class="text-xs ${r.done ? 'line-through text-muted' : 'text-ink'}">${esc(r.task)}</span>
+                  </label>
+                  <button onclick="deleteRoutineItem('${r.id}')" class="text-xs text-muted hover:text-ink px-1">✕</button>
+                </div>
+              `).join('')}
+            </div>
+            <form onsubmit="addRoutineItem(event)" class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input id="new-r-time" type="time" value="18:00" class="min-h-[38px] px-3 rounded-xl bg-bg border border-border text-xs text-ink" />
+              <input id="new-r-task" required placeholder="Add daily anchor..." class="flex-1 min-h-[38px] px-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted" />
+              <button type="submit" class="min-h-[38px] px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold transition">Add</button>
+            </form>
+          </div>
+
+          <!-- Active Weak Mistakes Preview -->
+          ${activeMistakes.length > 0 ? `
+            <div class="bg-card border border-border rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold">Priority Weak Areas</h2>
+                <button onclick="switchTab('mistakes')" class="text-xs text-muted hover:text-ink">View all →</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${activeMistakes.slice(0, 4).map(m => `
+                  <div class="p-3.5 rounded-xl bg-bg border border-border space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-medium">${esc(m.subject)}</span>
+                      <span class="text-xs font-semibold truncate">${esc(m.topic)}</span>
+                    </div>
+                    <p class="text-[11px] text-muted line-clamp-2">${esc(m.fix || m.wrong)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. TAB 2: GYM (TERM 3-DAY / HOLIDAY 4-DAY + ADAPT WEEK)
+    // =========================================================================
+    function renderGymTab() {
+      const isHoliday = state.holidayMode;
+      const program = getActiveGymProgram();
+      const blockedDays = getBlockedDays();
+      const blockedSummary = Object.entries(blockedDays).map(([d, reason]) => `${d.slice(0, 3)}: ${reason}`).join(' · ');
+      const blockedFooter = Object.entries(blockedDays).map(([d, reason]) => `${d} (${reason})`).join(' · ');
+      const effectiveSplits = getEffectiveSplits();
+      const todayWeekday = getTodayWeekdayName();
+      const adapted = hasGymOverrides();
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Status Banner + Controls -->
+          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${isHoliday ? 'bg-white text-black' : 'bg-zinc-800 text-white'}">
+                  ${program.name}
+                </span>
+                <span class="text-xs text-muted">${program.frequency} · ${program.duration}</span>
+                ${adapted ? `<span class="px-2 py-0.5 rounded-md border border-white text-[10px] font-semibold text-white">Week Adapted</span>` : ''}
+              </div>
+              <h1 class="text-xl font-semibold tracking-tight mt-2">Aesthetics, Rugby & Strength</h1>
+              <p class="text-xs text-muted mt-1">
+                ${isHoliday
+                  ? 'Holiday Mode is ON: 4-day split aligned around Thursday (Training) and Sunday (Match Day). Monday Tutor is disabled.'
+                  : 'Term-Time Mode: 3-day A/B/C split aligned around Monday (Tutor), Thursday (Training), and Sunday (Match Day).'}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="openAdaptWeekModal()" class="min-h-[42px] px-4 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                Missed a Workout? Adapt Week
+              </button>
+              <button onclick="toggleHolidayMode()" class="min-h-[42px] px-3.5 rounded-xl border text-xs font-semibold transition ${
+                isHoliday
+                  ? 'bg-white text-black border-white hover:bg-zinc-200'
+                  : 'bg-bg border-border hover:border-zinc-500 text-ink'
+              }">
+                ${isHoliday ? 'Holiday Mode: ON (4d)' : 'Holiday Mode: OFF (3d)'}
+              </button>
+              <button onclick="resetGymChecks()" class="min-h-[42px] px-3.5 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs text-muted hover:text-ink transition">
+                Reset Checks
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Weekly Schedule Strip -->
+          <div class="bg-card border border-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Weekly Overview</h2>
+              ${adapted ? `<button onclick="resetGymWeekSchedule()" class="text-[11px] font-medium text-muted hover:text-white underline underline-offset-2 transition">Reset Week to Default</button>` : `<span class="text-[11px] text-muted">${esc(blockedSummary)}</span>`}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-7 gap-2">
+              ${WEEKDAYS.map(day => {
+                const isToday = day === todayWeekday;
+                const blocked = blockedDays[day];
+                const split = effectiveSplits.find(s => s.day === day);
+                const shortDay = day.slice(0, 3);
+                return `
+                  <div class="p-2.5 rounded-xl border text-left transition ${
+                    isToday ? 'border-white bg-zinc-900' : 'border-border bg-bg'
+                  }">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-semibold ${isToday ? 'text-white' : 'text-muted'}">${shortDay}</span>
+                      ${split?.isAdapted ? `<span class="w-1.5 h-1.5 rounded-full bg-white" title="Adapted day"></span>` : ''}
+                    </div>
+                    <p class="text-[11px] font-medium mt-1 truncate ${
+                      split ? 'text-ink' : 'text-muted'
+                    }">
+                      ${split ? esc(split.title.split('—')[0].trim()) : (blocked ? esc(blocked) : 'Rest')}
+                    </p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Workout Split Cards -->
+          <div class="space-y-4">
+            ${effectiveSplits.map(split => {
+              const isToday = split.day === todayWeekday;
+              const doneCount = split.exercises.filter(ex => state.gym.checked[ex.id]).length;
+              return `
+                <div class="bg-card border ${isToday ? 'border-white' : 'border-border'} rounded-2xl p-5 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${isToday ? 'bg-white text-black' : 'bg-zinc-800 text-zinc-200'}">
+                          ${esc(split.day)}${isToday ? ' · Today' : ''}
+                        </span>
+                        ${split.isAdapted ? `<span class="text-[11px] text-muted">(moved from ${esc(split.defaultDay)})</span>` : ''}
+                        <span class="text-xs text-muted">${esc(split.duration)}</span>
+                      </div>
+                      <h3 class="text-base font-semibold mt-1.5">${esc(split.title)}</h3>
+                      <p class="text-xs text-muted">${esc(split.focus)}</p>
+                    </div>
+                    <span class="text-xs font-mono text-muted self-start sm:self-center">${doneCount}/${split.exercises.length} done</span>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    ${split.exercises.map(ex => {
+                      const checked = Boolean(state.gym.checked[ex.id]);
+                      const weightVal = state.gym.weights[ex.id] || '';
+                      return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-border ${checked ? 'opacity-60' : ''}">
+                          <label class="flex items-start gap-3 flex-1 cursor-pointer">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGymCheck('${ex.id}')" class="mt-0.5 w-4 h-4 rounded accent-white shrink-0" />
+                            <div>
+                              <p class="text-sm font-medium ${checked ? 'line-through text-muted' : 'text-ink'}">${esc(ex.name)}</p>
+                              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span class="text-[11px] font-mono text-zinc-300">${esc(ex.sets)}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-900 border border-border text-muted">${esc(ex.tag)}</span>
+                              </div>
+                            </div>
+                          </label>
+                          <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                            <div class="flex items-center bg-card border border-border rounded-lg px-2 py-1">
+                              <input type="text" value="${esc(weightVal)}" oninput="setGymWeight('${ex.id}', this.value)" placeholder="kg" class="w-14 bg-transparent text-xs text-ink text-center focus:outline-none placeholder:text-zinc-600" />
+                              <span class="text-[10px] text-muted">kg</span>
+                            </div>
+                            <button type="button" onclick="startCountdown('${esc(ex.name)} Rest', ${ex.restSec})" class="min-h-[32px] px-2.5 rounded-lg bg-zinc-900 border border-border hover:border-white text-[11px] font-medium text-ink transition">
+                              ⏱ ${esc(ex.restLabel)}
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Rest / Blocked Days Footer Card -->
+          <div class="bg-card border border-dashed border-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
+            <span><strong class="text-ink">Blocked Schedule Days:</strong> ${esc(blockedFooter)}${program.restDays.length ? ` &nbsp;|&nbsp; <strong class="text-ink">Rest:</strong> ${program.restDays.join(', ')}` : ''}</span>
+            <span>Click any ⏱ Rest badge to start a live countdown timer.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10b. ADAPT WEEK MODAL (SHIFT REMAINING / SWAP ROUTINE DAYS)
+    // =========================================================================
+    let adaptModalState = {
+      mode: 'shift',
+      missedSplitId: '',
+      allowBlockedDays: false,
+      swapDayA: 'Tuesday',
+      swapDayB: 'Wednesday'
+    };
+
+    window.openAdaptWeekModal = function() {
+      const splits = getEffectiveSplits();
+      adaptModalState.missedSplitId = splits[0]?.id || '';
+      adaptModalState.swapDayA = splits[0]?.day || 'Tuesday';
+      adaptModalState.swapDayB = splits[1]?.day || 'Wednesday';
+      renderAdaptWeekModal();
+    };
+
+    window.updateAdaptModalField = function(field, value) {
+      adaptModalState[field] = value;
+      renderAdaptWeekModal();
+    };
+
+    function computeShiftedSchedule(missedSplitId, allowBlockedDays = false) {
+      const effective = getEffectiveSplits();
+      const blockedDays = getBlockedDays();
+      const missedIdx = effective.findIndex(s => s.id === missedSplitId);
+      if (missedIdx === -1) return null;
+
+      const sorted = [...effective].sort((a, b) => WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day));
+      const startPos = sorted.findIndex(s => s.id === missedSplitId);
+      const occupiedDays = new Set();
+      const newMap = {};
+      const changes = [];
+
+      // Keep earlier sessions unchanged
+      for (let i = 0; i < startPos; i++) {
+        occupiedDays.add(sorted[i].day);
+        newMap[sorted[i].id] = sorted[i].day;
+      }
+
+      // Shift missed session and subsequent sessions forward
+      let cursorIdx = WEEKDAYS.indexOf(sorted[startPos].day) + 1;
+      for (let i = startPos; i < sorted.length; i++) {
+        const sp = sorted[i];
+        let assignedDay = null;
+        while (cursorIdx < WEEKDAYS.length) {
+          const candidate = WEEKDAYS[cursorIdx];
+          cursorIdx++;
+          const isBlocked = Boolean(blockedDays[candidate]);
+          if (occupiedDays.has(candidate)) continue;
+          if (isBlocked && !allowBlockedDays) continue;
+          assignedDay = candidate;
+          break;
+        }
+        if (!assignedDay) {
+          assignedDay = sp.day; // No room left in week; keep current day
+        }
+        occupiedDays.add(assignedDay);
+        newMap[sp.id] = assignedDay;
+        if (assignedDay !== sp.day) {
+          changes.push({ title: sp.title.split('—')[0].trim(), from: sp.day, to: assignedDay });
+        }
+      }
+
+      return { newMap, changes };
+    }
+
+    function renderAdaptWeekModal() {
+      const splits = getEffectiveSplits();
+      const blockedDays = getBlockedDays();
+      const blockedListText = Object.entries(blockedDays).map(([d, r]) => `${d} (${r})`).join(', ');
+      const blockedShortText = Object.entries(blockedDays).map(([d, r]) => `${d.slice(0, 3)} ${r}`).join(' / ');
+      const adapted = hasGymOverrides();
+      const shiftResult = adaptModalState.mode === 'shift'
+        ? computeShiftedSchedule(adaptModalState.missedSplitId, adaptModalState.allowBlockedDays)
+        : null;
+
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-semibold">Adapt Weekly Gym Schedule</h3>
+              <p class="text-xs text-muted mt-0.5">${esc(blockedListText)} stay protected by default.</p>
+            </div>
+            <button onclick="closeModal()" class="text-xs text-muted hover:text-ink px-1">✕</button>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-bg p-1 border border-border w-full">
+            <button type="button" onclick="updateAdaptModalField('mode', 'shift')" class="flex-1 py-2 rounded-lg text-xs font-medium transition ${
+              adaptModalState.mode === 'shift' ? 'bg-white text-black font-semibold' : 'text-muted hover:text-ink'
+            }">Shift Remaining</button>
+            <button type="button" onclick="updateAdaptModalField('mode', 'swap')" class="flex-1 py-2 rounded-lg text-xs font-medium transition ${
+              adaptModalState.mode === 'swap' ? 'bg-white text-black font-semibold' : 'text-muted hover:text-ink'
+            }">Swap Routine Days</button>
+          </div>
+
+          ${adaptModalState.mode === 'shift' ? `
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Which workout did you miss?</label>
+                <select onchange="updateAdaptModalField('missedSplitId', this.value)" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+                  ${splits.map(s => `<option value="${s.id}" ${adaptModalState.missedSplitId === s.id ? 'selected' : ''}>${esc(s.day)} — ${esc(s.title)}</option>`).join('')}
+                </select>
+              </div>
+
+              <label class="flex items-center gap-2.5 text-xs text-muted cursor-pointer">
+                <input type="checkbox" ${adaptModalState.allowBlockedDays ? 'checked' : ''} onchange="updateAdaptModalField('allowBlockedDays', this.checked)" class="w-4 h-4 rounded accent-white shrink-0" />
+                <span>Allow shifting onto blocked days (${esc(blockedShortText)})</span>
+              </label>
+
+              <div class="p-3.5 rounded-xl bg-bg border border-border space-y-1.5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Preview Changes</p>
+                ${shiftResult && shiftResult.changes.length > 0 ? shiftResult.changes.map(c => `
+                  <p class="text-xs text-ink">${esc(c.title)}: <span class="text-muted">${esc(c.from)}</span> → <strong>${esc(c.to)}</strong></p>
+                `).join('') : `
+                  <p class="text-xs text-muted">No open non-blocked days later this week. Try enabling blocked days or use Swap Routine Days.</p>
+                `}
+              </div>
+
+              <button type="button" onclick="applyShiftWorkouts()" class="w-full min-h-[42px] rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                Apply Shift
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-medium text-muted block mb-1.5">Day A</label>
+                  <select onchange="updateAdaptModalField('swapDayA', this.value)" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+                    ${WEEKDAYS.map(d => {
+                      const sp = splits.find(s => s.day === d);
+                      const tag = sp ? sp.title.split('—')[0].trim() : (blockedDays[d] || 'Rest');
+                      return `<option value="${d}" ${adaptModalState.swapDayA === d ? 'selected' : ''}>${d} (${esc(tag)})</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-muted block mb-1.5">Day B</label>
+                  <select onchange="updateAdaptModalField('swapDayB', this.value)" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+                    ${WEEKDAYS.map(d => {
+                      const sp = splits.find(s => s.day === d);
+                      const tag = sp ? sp.title.split('—')[0].trim() : (blockedDays[d] || 'Rest');
+                      return `<option value="${d}" ${adaptModalState.swapDayB === d ? 'selected' : ''}>${d} (${esc(tag)})</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" onclick="applySwapDays()" class="w-full min-h-[42px] rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                Swap Days
+              </button>
+            </div>
+          `}
+
+          <div class="pt-3 border-t border-border flex items-center justify-between gap-2">
+            <button type="button" onclick="resetGymWeekSchedule()" class="min-h-[38px] px-3.5 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs ${adapted ? 'text-ink' : 'text-muted'} transition">
+              Reset Week to Default
+            </button>
+            <button type="button" onclick="closeModal()" class="min-h-[38px] px-4 rounded-xl text-xs text-muted hover:text-ink transition">
+              Close
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    window.applyShiftWorkouts = function() {
+      const result = computeShiftedSchedule(adaptModalState.missedSplitId, adaptModalState.allowBlockedDays);
+      if (!result) return;
+      const modeKey = getActiveGymModeKey();
+      if (!state.gym.scheduleOverrides) state.gym.scheduleOverrides = { term: {}, holiday: {} };
+      state.gym.scheduleOverrides[modeKey] = result.newMap;
+      saveState();
+      closeModal();
+      showToast('Remaining workouts shifted around your schedule.');
+      render();
+    };
+
+    window.applySwapDays = function() {
+      const { swapDayA, swapDayB } = adaptModalState;
+      if (swapDayA === swapDayB) {
+        showToast('Pick two different days to swap.', 'error');
+        return;
+      }
+      const modeKey = getActiveGymModeKey();
+      if (!state.gym.scheduleOverrides) state.gym.scheduleOverrides = { term: {}, holiday: {} };
+      const splits = getEffectiveSplits();
+      const nextMap = {};
+      splits.forEach(s => { nextMap[s.id] = s.day; });
+
+      const splitA = splits.find(s => s.day === swapDayA);
+      const splitB = splits.find(s => s.day === swapDayB);
+      if (!splitA && !splitB) {
+        showToast('At least one selected day must have a workout.', 'error');
+        return;
+      }
+      if (splitA) nextMap[splitA.id] = swapDayB;
+      if (splitB) nextMap[splitB.id] = swapDayA;
+
+      state.gym.scheduleOverrides[modeKey] = nextMap;
+      saveState();
+      closeModal();
+      showToast(`Swapped ${swapDayA} and ${swapDayB}.`);
+      render();
+    };
+
+    window.resetGymWeekSchedule = function() {
+      const modeKey = getActiveGymModeKey();
+      if (!state.gym.scheduleOverrides) state.gym.scheduleOverrides = { term: {}, holiday: {} };
+      state.gym.scheduleOverrides[modeKey] = {};
+      saveState();
+      closeModal();
+      showToast('Gym week reset to default schedule.');
+      render();
+    };
+
+    // =========================================================================
+    // 11. TAB 3: TEAMS AI (SCREENSHOT + DRAG & DROP)
+    // =========================================================================
+    function renderTeamsTab() {
+      return `
+        <div class="space-y-6 animate-fade">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight">Teams AI</h1>
+            <p class="text-sm text-muted mt-1">Paste assignment screenshots and drop attached files to generate a summary, checklist, and revision topics.</p>
+          </div>
+
+          <!-- Composer -->
+          <div class="bg-card border border-border rounded-2xl p-5 space-y-5">
+            <!-- Area 1: Screenshots -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold uppercase tracking-wider text-muted">1. Assignment Screenshots</label>
+                <span class="text-[11px] text-muted">Press Ctrl+V / Cmd+V anywhere here</span>
+              </div>
+              <div class="border border-dashed border-zinc-700 hover:border-zinc-500 rounded-2xl p-5 bg-bg text-center space-y-3 transition"
+                   ondragover="event.preventDefault(); this.classList.add('border-white')"
+                   ondragleave="this.classList.remove('border-white')"
+                   ondrop="event.preventDefault(); this.classList.remove('border-white'); handleTeamsScreenshots(event.dataTransfer.files)">
+                <p class="text-xs text-muted">Paste or drop screenshots of the assignment and related pages</p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" onclick="pasteTeamsClipboard()" class="min-h-[40px] px-4 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                    Paste from Clipboard
+                  </button>
+                  <label class="min-h-[40px] px-4 rounded-xl bg-card border border-border hover:border-zinc-500 text-xs font-medium cursor-pointer inline-flex items-center transition">
+                    Upload Images
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleTeamsScreenshots(this.files); this.value='';" />
+                  </label>
+                </div>
+              </div>
+              ${ui.draftScreenshots.length ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${ui.draftScreenshots.map(sc => `
+                    <div class="relative rounded-xl overflow-hidden border border-border bg-bg aspect-video">
+                      <img src="${sc.dataUrl}" alt="${esc(sc.name)}" class="w-full h-full object-cover" />
+                      <button onclick="removeDraftScreenshot('${sc.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-black/80 text-white text-xs flex items-center justify-center">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Area 2: Attachments -->
+            <div class="space-y-2.5 pt-2 border-t border-border">
+              <label class="text-xs font-semibold uppercase tracking-wider text-muted block">2. Assignment Attachments</label>
+              <div class="border border-dashed border-zinc-700 hover:border-zinc-500 rounded-2xl p-4 bg-bg flex flex-col sm:flex-row items-center justify-between gap-3 transition"
+                   ondragover="event.preventDefault(); this.classList.add('border-white')"
+                   ondragleave="this.classList.remove('border-white')"
+                   ondrop="event.preventDefault(); this.classList.remove('border-white'); handleTeamsAttachments(event.dataTransfer.files)">
+                <p class="text-xs text-muted text-center sm:text-left">Drag & drop PDF, DOCX, TXT, or image files attached to the assignment</p>
+                <label class="min-h-[40px] px-4 rounded-xl bg-card border border-border hover:border-zinc-500 text-xs font-medium cursor-pointer inline-flex items-center shrink-0 transition">
+                  Browse Files
+                  <input type="file" multiple accept=".pdf,.doc,.docx,.txt,.md,.csv,image/*" class="hidden" onchange="handleTeamsAttachments(this.files); this.value='';" />
+                </label>
+              </div>
+              ${ui.draftFiles.length ? `
+                <div class="flex flex-wrap gap-2">
+                  ${ui.draftFiles.map(f => `
+                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs">
+                      <span class="truncate max-w-[180px]">${esc(f.name)}</span>
+                      <span class="text-muted">${formatBytes(f.size)}</span>
+                      <button type="button" onclick="removeDraftFile('${f.id}')" class="text-muted hover:text-ink ml-1">✕</button>
+                    </span>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Optional Subject, Due Date & Notes -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-border">
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Subject</label>
+                <select onchange="ui.draftSubject = this.value" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+                  ${SUBJECTS_LIST.map(s => `<option value="${s}" ${ui.draftSubject === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Due Date (optional)</label>
+                <input type="date" value="${esc(ui.draftDueDate)}" onchange="ui.draftDueDate = this.value" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs font-medium text-muted block mb-1.5">Quick Notes (optional)</label>
+                <input type="text" value="${esc(ui.draftNotes)}" oninput="ui.draftNotes = this.value" placeholder="e.g. Focus on 25-mark essay structure..." class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button type="button" onclick="saveManualAssignment()" class="min-h-[44px] px-4 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs font-medium text-ink transition">
+                Save Manually
+              </button>
+              <button onclick="analyzeTeamsWithAI()" ${ui.aiLoading ? 'disabled' : ''} class="min-h-[44px] px-6 rounded-xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 disabled:opacity-50 transition flex items-center gap-2">
+                ${ui.aiLoading ? `
+                  <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
+                  <span>Analyzing with AI...</span>
+                ` : `<span>Analyze with AI</span>`}
+              </button>
+            </div>
+          </div>
+
+          <!-- Saved Assignments -->
+          <div class="space-y-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Saved Assignments (${state.assignments.length})</h2>
+            ${state.assignments.length === 0 ? `
+              <div class="bg-card border border-border rounded-2xl p-8 text-center text-sm text-muted">
+                No assignments saved yet. Paste a screenshot above and click Analyze with AI.
+              </div>
+            ` : state.assignments.map(a => {
+              const expanded = ui.expandedAssignments[a.id] !== false;
+              return `
+                <div class="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <button onclick="toggleAssignmentExpand('${a.id}')" class="text-left flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-zinc-800 text-[11px] font-medium">${esc(a.subject)}</span>
+                        ${a.dueDate ? `<span class="text-xs text-muted">Due ${esc(a.dueDate)}</span>` : ''}
+                      </div>
+                      <h3 class="text-base font-semibold mt-1.5">${esc(a.title)}</h3>
+                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="toggleAssignmentExpand('${a.id}')" class="px-2.5 py-1.5 rounded-lg text-xs text-muted hover:text-ink">${expanded ? 'Collapse' : 'Expand'}</button>
+                      <button onclick="deleteAssignment('${a.id}')" class="px-2.5 py-1.5 rounded-lg text-xs text-muted hover:text-ink">Delete</button>
+                    </div>
+                  </div>
+
+                  ${expanded ? `
+                    <div class="space-y-3 pt-2 border-t border-border">
+                      ${a.summary ? `<p class="text-sm text-zinc-300 leading-relaxed">${esc(a.summary)}</p>` : ''}
+                      ${a.instructions && a.instructions.length ? `
+                        <div class="space-y-1.5">
+                          <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Instructions Checklist</p>
+                          ${a.instructions.map(ins => `
+                            <label class="flex items-start gap-2.5 py-1 cursor-pointer">
+                              <input type="checkbox" ${ins.done ? 'checked' : ''} onchange="toggleAssignmentStep('${a.id}', '${ins.id}')" class="mt-0.5 w-4 h-4 rounded accent-white shrink-0" />
+                              <span class="text-sm ${ins.done ? 'line-through text-muted' : 'text-ink'}">${esc(ins.text)}</span>
+                            </label>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                      ${a.topics && a.topics.length ? `
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <div class="flex flex-wrap gap-1.5">
+                            ${a.topics.map(t => `<span class="px-2.5 py-1 rounded-lg bg-bg border border-border text-xs text-zinc-300">${esc(t)}</span>`).join('')}
+                          </div>
+                          <button onclick="pushAssignmentTopicsToTimetable('${a.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-border hover:border-white text-[11px] font-medium transition">
+                            + Push to Revision
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. TAB 4: HOLIDAY MODE & REVISION TIMETABLE
+    // =========================================================================
+    function renderTimetableTab() {
+      const todayStr = getLocalDateStr();
+      const selectedDate = state.timetable.selectedDate || todayStr;
+      const dayPlan = ensureDayPlan(selectedDate);
+
+      const rangeDates = [];
+      if (state.holidayMode && state.timetable.startDate && state.timetable.endDate) {
+        let c = state.timetable.startDate;
+        let guard = 0;
+        while (c <= state.timetable.endDate && guard < 60) {
+          rangeDates.push(c);
+          c = addDaysLocal(c, 1);
+          guard++;
+        }
+      }
+
+      const quickTimes = [45, 60, 90, 120, 180, 240];
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <!-- Holiday Mode Master Toggle Card -->
+          <div class="bg-card border ${state.holidayMode ? 'border-white' : 'border-border'} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight">Holiday Mode & Revision Timetable</h1>
+              <p class="text-xs text-muted mt-1">
+                Turning Holiday Mode ON enables your multi-day Holiday Revision Plan, activates the 4-day Holiday Gym Split, and disables Monday Tutor.
+              </p>
+            </div>
+            <button onclick="toggleHolidayMode()" class="min-h-[44px] px-5 rounded-xl text-xs font-semibold border transition shrink-0 ${
+              state.holidayMode
+                ? 'bg-white text-black border-white hover:bg-zinc-200'
+                : 'bg-bg text-ink border-border hover:border-zinc-500'
+            }">
+              Holiday Mode: ${state.holidayMode ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          <!-- Date Range Picker (Visible in Holiday Mode) -->
+          ${state.holidayMode ? `
+            <div class="bg-card border border-border rounded-2xl p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label class="text-xs font-medium text-muted block mb-1.5">Start Date</label>
+                  <input type="date" value="${esc(state.timetable.startDate)}" onchange="setTimetableDates('start', this.value)" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-muted block mb-1.5">End Date</label>
+                  <input type="date" value="${esc(state.timetable.endDate)}" onchange="setTimetableDates('end', this.value)" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink" />
+                </div>
+                <button onclick="rebuildDateRangeSchedule()" class="min-h-[42px] px-4 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                  Generate Holiday Plan
+                </button>
+              </div>
+              ${rangeDates.length ? `
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                  ${rangeDates.map(d => `
+                    <button onclick="selectTimetableDate('${d}')" class="min-h-[38px] px-3 rounded-xl border text-xs font-medium whitespace-nowrap shrink-0 transition ${
+                      d === selectedDate ? 'bg-white text-black border-white font-semibold' : 'bg-bg text-muted border-border hover:text-ink'
+                    }">${formatDisplayDate(d)}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Adaptable Daily Revision Time + Subject Filter -->
+          <div class="bg-card border border-border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium uppercase tracking-wider text-muted">${formatDisplayDate(selectedDate)}</p>
+                <h2 class="text-lg font-semibold mt-0.5">Daily Revision: ${formatMins(dayPlan.targetMinutes)}</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${['All', 'Economics', 'Maths', 'Psychology'].map(sub => `
+                  <button onclick="setTimetableSubjectFilter('${sub}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    (state.timetable.subjectFilter || 'All') === sub
+                      ? 'bg-white text-black border-white'
+                      : 'bg-bg text-muted border-border hover:text-ink'
+                  }">${sub}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <input type="range" min="30" max="360" step="15" value="${dayPlan.targetMinutes}" oninput="adaptDayMinutes('${selectedDate}', Number(this.value))" class="w-full cursor-pointer" />
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${quickTimes.map(m => `
+                  <button onclick="adaptDayMinutes('${selectedDate}', ${m})" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    dayPlan.targetMinutes === m ? 'bg-white text-black border-white' : 'bg-bg text-muted border-border hover:text-ink'
+                  }">${formatMins(m)}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Adapted Study & Break Blocks -->
+          <div class="space-y-2.5">
+            ${dayPlan.blocks.map(b => {
+              if (b.kind === 'break') {
+                return `
+                  <div class="px-4 py-2.5 rounded-xl bg-bg border border-dashed border-border flex items-center justify-between text-xs text-muted">
+                    <span>${b.duration}m Break — ${esc(b.topic)}</span>
+                    <button onclick="startCountdown('Break', ${b.duration * 60})" class="px-2.5 py-1 rounded-lg hover:bg-card hover:text-ink transition">Start</button>
+                  </div>
+                `;
+              }
+              return `
+                <div class="bg-card border border-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${b.completed ? 'opacity-60' : ''}">
+                  <label class="flex items-start gap-3 flex-1 cursor-pointer">
+                    <input type="checkbox" ${b.completed ? 'checked' : ''} onchange="toggleTimetableBlock('${selectedDate}', '${b.id}')" class="mt-1 w-4 h-4 rounded accent-white shrink-0" />
+                    <div>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded bg-zinc-800 text-[11px] font-medium">${esc(b.subject)}</span>
+                        <span class="text-xs font-mono text-muted">${b.duration}m</span>
+                        ${b.kind === 'drill'
+                          ? `<span class="px-2 py-0.5 rounded bg-white text-black text-[10px] font-semibold">Weak Area Drill</span>`
+                          : `<span class="text-[11px] text-muted">${esc(b.source)}</span>`}
+                      </div>
+                      <p class="text-sm font-semibold mt-1 ${b.completed ? 'line-through text-muted' : ''}">${esc(b.topic)}</p>
+                      ${b.detail ? `<p class="text-xs text-muted mt-0.5">${esc(b.detail)}</p>` : ''}
+                    </div>
+                  </label>
+                  <button onclick="startCountdown('${esc(b.topic)}', ${b.duration * 60})" class="min-h-[38px] px-4 rounded-xl bg-bg border border-border hover:border-white text-xs font-semibold shrink-0 transition">
+                    Start ${b.duration}m
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Add Custom Revision Topic -->
+          <form onsubmit="addRevisionTopic(event)" class="bg-card border border-border rounded-2xl p-4 flex flex-col sm:flex-row gap-2">
+            <select id="new-topic-subj" class="min-h-[40px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+              ${SUBJECTS_LIST.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+            <input id="new-topic-title" required placeholder="Add a revision topic to your pool..." class="flex-1 min-h-[40px] px-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted" />
+            <button type="submit" class="min-h-[40px] px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold transition">Add Topic</button>
+          </form>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. TAB 5: MISTAKES LOGGER
+    // =========================================================================
+    function renderMistakesTab() {
+      let list = [...state.mistakes];
+      if (ui.mistakeStatusFilter === 'active') list = list.filter(m => (m.status || (m.mastered ? 'Mastered' : 'Weak')) !== 'Mastered');
+      if (ui.mistakeStatusFilter === 'Mastered') list = list.filter(m => (m.status || (m.mastered ? 'Mastered' : 'Weak')) === 'Mastered');
+      if (ui.mistakeSubjectFilter !== 'All') list = list.filter(m => m.subject === ui.mistakeSubjectFilter);
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight">Mistakes Logger</h1>
+            <p class="text-sm text-muted mt-1">Weak & Reviewing mistakes automatically surface in Today and your Revision Timetable.</p>
+          </div>
+
+          <!-- Log Mistake Form -->
+          <form onsubmit="addMistake(event)" class="bg-card border border-border rounded-2xl p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Subject</label>
+                <select id="m-subj" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+                  ${SUBJECTS_LIST.map(s => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Topic</label>
+                <input id="m-topic" required placeholder="e.g. Integration by Parts" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Status</label>
+                <select id="m-status" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink">
+                  <option value="Weak">Weak</option>
+                  <option value="Reviewing">Reviewing</option>
+                  <option value="Mastered">Mastered</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">What went wrong</label>
+                <textarea id="m-wrong" required rows="2" placeholder="Dropped negative sign when differentiating..." class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted"></textarea>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-muted block mb-1.5">Correct approach / fix</label>
+                <textarea id="m-fix" required rows="2" placeholder="Always write u·v - ∫v du explicitly before substituting..." class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="min-h-[42px] px-5 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                Log Mistake
+              </button>
+            </div>
+          </form>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl bg-card p-1 border border-border">
+              ${[
+                { id: 'active', label: 'Weak / Reviewing' },
+                { id: 'Mastered', label: 'Mastered' },
+                { id: 'all', label: 'All' }
+              ].map(f => `
+                <button onclick="ui.mistakeStatusFilter='${f.id}'; render();" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                  ui.mistakeStatusFilter === f.id ? 'bg-white text-black font-semibold' : 'text-muted hover:text-ink'
+                }">${f.label}</button>
+              `).join('')}
+            </div>
+
+            <select onchange="ui.mistakeSubjectFilter=this.value; render();" class="min-h-[38px] px-3 rounded-xl bg-card border border-border text-xs text-ink">
+              <option value="All" ${ui.mistakeSubjectFilter === 'All' ? 'selected' : ''}>All Subjects</option>
+              ${SUBJECTS_LIST.map(s => `<option value="${s}" ${ui.mistakeSubjectFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Mistakes List -->
+          <div class="space-y-3">
+            ${list.length === 0 ? `
+              <div class="bg-card border border-border rounded-2xl p-8 text-center text-sm text-muted">
+                No mistakes in this view.
+              </div>
+            ` : list.map(m => {
+              const st = m.status || (m.mastered ? 'Mastered' : 'Weak');
+              return `
+                <div class="bg-card border border-border rounded-2xl p-4 space-y-2.5 ${st === 'Mastered' ? 'opacity-60' : ''}">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-zinc-800 text-[11px] font-medium">${esc(m.subject)}</span>
+                      <span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${st === 'Weak' ? 'border-white text-white' : 'border-zinc-700 text-muted'}">${esc(st)}</span>
+                      <span class="text-sm font-semibold">${esc(m.topic)}</span>
+                    </div>
+                    <button onclick="deleteMistake('${m.id}')" class="text-xs text-muted hover:text-ink">Delete</button>
+                  </div>
+                  <p class="text-xs text-zinc-300 leading-relaxed"><strong class="text-muted">Issue:</strong> ${esc(m.wrong)}</p>
+                  ${m.fix ? `<p class="text-xs text-zinc-200 leading-relaxed"><strong class="text-muted">Fix:</strong> ${esc(m.fix)}</p>` : ''}
+                  <div class="flex justify-end pt-1">
+                    <button onclick="cycleMistakeStatus('${m.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                      st === 'Mastered' ? 'bg-zinc-800 text-muted' : 'bg-white text-black hover:bg-zinc-200'
+                    }">
+                      ${st === 'Weak' ? 'Move to Reviewing' : (st === 'Reviewing' ? 'Mark Mastered' : 'Reopen as Weak')}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 14. ACCOUNT, CLOUD SYNC & BACKUP MODAL
+    // =========================================================================
+    window.openAccountModal = function(errMsg = '') {
+      const signedIn = currentUser && !currentUser.isAnonymous;
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">Account & Cloud Sync</h3>
+            <button onclick="closeModal()" class="text-xs text-muted hover:text-ink">✕</button>
+          </div>
+
+          ${signedIn ? `
+            <div class="p-4 rounded-xl bg-bg border border-border space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-muted">Signed in as</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-black">${syncStatus === 'synced' ? 'Cloud Synced' : syncStatus}</span>
+              </div>
+              <p class="text-sm font-semibold break-all">${esc(currentUser.email || currentUser.uid)}</p>
+              <p class="text-[11px] text-muted">Changes sync automatically in real time between your iPhone and laptop.</p>
+              <button onclick="handleSignOut()" class="w-full min-h-[40px] mt-2 rounded-xl bg-zinc-900 border border-border hover:border-zinc-500 text-xs font-semibold transition">
+                Sign Out
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              <p class="text-xs text-muted leading-relaxed">
+                Sign in to sync your assignments, gym splits, mistakes, and timetable in real time across iPhone and laptop.
+              </p>
+              ${errMsg ? `<div class="p-3 rounded-xl bg-zinc-900 border border-zinc-600 text-xs text-white">${esc(errMsg)}</div>` : ''}
+              ${!auth ? `
+                <div class="p-3 rounded-xl bg-bg border border-border text-xs text-muted">
+                  Cloud Sync is unavailable in this offline preview. Your data is safely saved locally in this browser.
+                </div>
+              ` : `
+                <div class="inline-flex rounded-xl bg-bg p-1 border border-border w-full">
+                  <button type="button" onclick="setAuthMode('signin')" class="flex-1 py-1.5 rounded-lg text-xs font-medium ${authMode === 'signin' ? 'bg-white text-black font-semibold' : 'text-muted'}">Sign In</button>
+                  <button type="button" onclick="setAuthMode('signup')" class="flex-1 py-1.5 rounded-lg text-xs font-medium ${authMode === 'signup' ? 'bg-white text-black font-semibold' : 'text-muted'}">Create Account</button>
+                </div>
+                <form onsubmit="handleEmailAuth(event)" class="space-y-2.5">
+                  <input id="auth-email" type="email" required placeholder="Email address" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted" />
+                  <input id="auth-pass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full min-h-[42px] px-3 rounded-xl bg-bg border border-border text-xs text-ink placeholder:text-muted" />
+                  <button type="submit" class="w-full min-h-[42px] rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition">
+                    ${authMode === 'signin' ? 'Sign In with Email' : 'Create Account'}
+                  </button>
+                </form>
+                <button type="button" onclick="handleGoogleSignIn()" class="w-full min-h-[42px] rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs font-semibold transition">
+                  Continue with Google
+                </button>
+              `}
+            </div>
+          `}
+
+          <div class="pt-4 border-t border-border space-y-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Local Backup & Tools</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportBackup()" class="min-h-[40px] px-3 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs font-medium transition">
+                Export JSON
+              </button>
+              <label class="min-h-[40px] px-3 rounded-xl bg-bg border border-border hover:border-zinc-500 text-xs font-medium cursor-pointer inline-flex items-center justify-center transition">
+                Import JSON
+                <input type="file" accept=".json" class="hidden" onchange="importBackup(this.files[0]); this.value='';" />
+              </label>
+            </div>
+            <button onclick="openClearDataConfirm()" class="w-full min-h-[38px] px-4 rounded-xl bg-bg border border-zinc-800 hover:border-zinc-600 text-xs text-muted hover:text-ink transition">
+              Clear All Local Data
+            </button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.setAuthMode = function(mode) {
+      authMode = mode;
+      window.openAccountModal();
+    };
+
+    window.handleEmailAuth = async function(e) {
+      e.preventDefault();
+      if (!auth) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      try {
+        if (authMode === 'signup') {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          showToast('Account created & Cloud Sync enabled.');
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          showToast('Signed in & Cloud Sync enabled.');
+        }
+        closeModal();
+      } catch (err) {
+        const msg = err.code === 'auth/invalid-credential'
+          ? 'Incorrect email or password.'
+          : (err.code === 'auth/email-already-in-use' ? 'An account with this email already exists.' : 'Sign-in failed. Please check your details.');
+        openAccountModal(msg);
+      }
+    };
+
+    window.handleGoogleSignIn = async function() {
+      if (!auth) return;
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        showToast('Signed in with Google.');
+        closeModal();
+      } catch (err) {
+        openAccountModal('Google Sign-In was blocked or unavailable in this browser. Use Email/Password instead.');
+      }
+    };
+
+    window.handleSignOut = async function() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        showToast('Signed out. Switched to Local Only mode.');
+        closeModal();
+      } catch (err) {
+        showToast('Could not sign out.', 'error');
+      }
+    };
+
+    window.openClearDataConfirm = function() {
+      openModal(`
+        <div class="space-y-4">
+          <h3 class="text-base font-semibold">Reset All Data?</h3>
+          <p class="text-xs text-muted">This will permanently clear your assignments, mistakes, gym weights, and timetable on this device. Export a JSON backup first if you want to keep a copy.</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="openAccountModal()" class="min-h-[40px] px-4 rounded-xl bg-bg border border-border text-xs font-medium">Cancel</button>
+            <button onclick="confirmClearAllData()" class="min-h-[40px] px-4 rounded-xl bg-white text-black text-xs font-semibold">Yes, Clear Data</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.confirmClearAllData = function() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      saveState();
+      closeModal();
+      showToast('All local data cleared.');
+      render();
+    };
+
+    window.exportBackup = function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `streamlined-backup-${getLocalDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported.');
+    };
+
+    window.importBackup = function(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          state = mergeState(JSON.parse(e.target.result));
+          saveState();
+          closeModal();
+          showToast('Backup imported successfully.');
+          render();
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // =========================================================================
+    // 15. STATE MUTATION HANDLERS
+    // =========================================================================
+    window.toggleSection = (key) => { ui[key] = !ui[key]; render(); };
+
+    window.toggleHolidayMode = () => {
+      state.holidayMode = !state.holidayMode;
+      saveState();
+      showToast(state.holidayMode ? 'Holiday Mode ON — 4-day Gym Split active & Monday Tutor disabled.' : 'Switched to Term-Time Mode (3-day Gym Split).');
+      render();
+    };
+
+    // Routine
+    window.toggleRoutineItem = (id) => {
+      const item = state.routine.find(r => r.id === id);
+      if (item) { item.done = !item.done; saveState(); render(); }
+    };
+    window.deleteRoutineItem = (id) => {
+      state.routine = state.routine.filter(r => r.id !== id);
+      saveState(); render();
+    };
+    window.addRoutineItem = (e) => {
+      e.preventDefault();
+      const time = document.getElementById('new-r-time').value || '18:00';
+      const task = document.getElementById('new-r-task').value.trim();
+      if (!task) return;
+      state.routine.push({ id: uid(), time, task, done: false });
+      saveState(); render();
+    };
+    window.resetDailyRoutine = () => {
+      state.routine.forEach(r => r.done = false);
+      saveState();
+      showToast('Daily routine reset.');
+      render();
+    };
+
+    // Gym
+    window.toggleGymCheck = (id) => {
+      state.gym.checked[id] = !state.gym.checked[id];
+      saveState(); render();
+    };
+    window.setGymWeight = (id, val) => {
+      state.gym.weights[id] = val;
+      saveState();
+    };
+    window.resetGymChecks = () => {
+      state.gym.checked = {};
+      saveState();
+      showToast('Gym checkboxes reset.');
+      render();
+    };
+
+    // Teams AI
+    window.removeDraftScreenshot = (id) => { ui.draftScreenshots = ui.draftScreenshots.filter(s => s.id !== id); render(); };
+    window.removeDraftFile = (id) => { ui.draftFiles = ui.draftFiles.filter(f => f.id !== id); render(); };
+    window.toggleAssignmentExpand = (id) => { ui.expandedAssignments[id] = ui.expandedAssignments[id] === false ? true : false; render(); };
+    window.toggleAssignmentStep = (aId, sId) => {
+      const a = state.assignments.find(x => x.id === aId);
+      const s = a?.instructions?.find(x => x.id === sId);
+      if (s) { s.done = !s.done; saveState(); render(); }
+    };
+    window.deleteAssignment = (id) => {
+      state.assignments = state.assignments.filter(a => a.id !== id);
+      saveState(); render();
+    };
+
+    // Timetable
+    window.setTimetableDates = (which, val) => {
+      if (which === 'start') state.timetable.startDate = val;
+      else state.timetable.endDate = val;
+      saveState();
+    };
+    window.selectTimetableDate = (d) => { state.timetable.selectedDate = d; saveState(); render(); };
+    window.setTimetableSubjectFilter = (sub) => {
+      state.timetable.subjectFilter = sub;
+      const d = state.timetable.selectedDate || getLocalDateStr();
+      const mins = state.timetable.days[d]?.targetMinutes || state.timetable.defaultMinutes || 90;
+      const { blocks } = buildDaySchedule(mins, 0, sub);
+      state.timetable.days[d] = { targetMinutes: mins, blocks };
+      saveState(); render();
+    };
+    window.adaptDayMinutes = (dateStr, mins) => {
+      const { blocks } = buildDaySchedule(mins, 0, state.timetable.subjectFilter || 'All');
+      state.timetable.days[dateStr] = { targetMinutes: mins, blocks };
+      saveState(); render();
+    };
+    window.toggleTimetableBlock = (dateStr, blockId) => {
+      const b = state.timetable.days[dateStr]?.blocks?.find(x => x.id === blockId);
+      if (b) { b.completed = !b.completed; saveState(); render(); }
+    };
+    window.addRevisionTopic = (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('new-topic-subj').value;
+      const title = document.getElementById('new-topic-title').value.trim();
+      if (!title) return;
+      state.topics.push({ id: uid(), subject, title });
+      saveState();
+      showToast('Topic added to revision pool.');
+      render();
+    };
+
+    // Mistakes
+    window.addMistake = (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('m-subj').value;
+      const topic = document.getElementById('m-topic').value.trim();
+      const status = document.getElementById('m-status').value;
+      const wrong = document.getElementById('m-wrong').value.trim();
+      const fix = document.getElementById('m-fix').value.trim();
+      state.mistakes.unshift({ id: uid(), subject, topic, status, wrong, fix, createdAt: Date.now() });
+      saveState();
+      showToast('Mistake logged & added to Weak Area Drills.');
+      render();
+    };
+    window.cycleMistakeStatus = (id) => {
+      const m = state.mistakes.find(x => x.id === id);
+      if (!m) return;
+      const cur = m.status || (m.mastered ? 'Mastered' : 'Weak');
+      m.status = cur === 'Weak' ? 'Reviewing' : (cur === 'Reviewing' ? 'Mastered' : 'Weak');
+      m.mastered = m.status === 'Mastered';
+      saveState(); render();
+    };
+    window.deleteMistake = (id) => {
+      state.mistakes = state.mistakes.filter(m => m.id !== id);
+      saveState(); render();
+    };
+
+    // =========================================================================
+    // 16. RENDER LOOP & INIT
+    // =========================================================================
+    function render() {
+      renderNav();
+      const root = document.getElementById('app-root');
+      if (activeTab === 'today') root.innerHTML = renderTodayTab();
+      else if (activeTab === 'gym') root.innerHTML = renderGymTab();
+      else if (activeTab === 'teams') root.innerHTML = renderTeamsTab();
+      else if (activeTab === 'timetable') root.innerHTML = renderTimetableTab();
+      else if (activeTab === 'mistakes') root.innerHTML = renderMistakesTab();
+    }
+    window.render = render;
+
+    render();
+    initAuth();
+  </script>
+</body>
+</html>
